@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Çınar Çalışıyor">
+<meta name="theme-color" content="#12b05a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Çınar Çalışıyor</title>
+<meta name="claude:search" content="Bir 5. sınıf öğrencisi için oyunlaştırılmış iPad çalışma uygulaması; öğrenci ve PIN korumalı veli modu var. Günlük plan, test kitabı soruları, yanlış defteri, konu özeti, XP seviyeleri, kupalar ve ekran süresi ödülleri; veli kitap sayfası ve ajanda fotoğrafı yükler. Canlı renkli, alt menülü mobil uygulama görünümünde.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef5ff,#0d1424);--card:light-dark(#fff,#172238);--ink:light-dark(#152036,#eef3ff);--mut:light-dark(#5b6785,#a3b0cf);--line:light-dark(#dbe6fb,#263452);--g:#12b05a;--b:#2f6bff;--o:#ff7a1a;--y:#ffcc1f;--p:#ff4d7d;--v:#8b5cf6;--ok:#12b05a;--bad:#ff3b4e;--navy:#18234a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom));overflow-x:clip}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;padding:12px 18px;min-height:44px;background:var(--b);color:#fff;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+button:active{transform:translateY(2px);box-shadow:none}
+button.sec{background:transparent;color:var(--b);border:2px solid var(--line);box-shadow:none}
+button.acc{background:var(--o)}button.gold{background:var(--y);color:#3a2a00}button.grn{background:var(--g)}button.red{background:var(--bad)}
+button:disabled{opacity:.5}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);min-height:44px}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+label{display:block;font-weight:800;font-size:14px;color:var(--mut);margin:10px 0 4px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:900}
+h2{font-size:22px;margin:24px 0 10px;font-weight:900}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sb{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.mut{color:var(--mut);font-size:14px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:800;background:var(--line);color:var(--ink)}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--v));border-radius:99px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{color:#fff;padding:calc(16px + env(safe-area-inset-top)) 0 20px;position:relative;overflow:hidden;background:var(--g)}
+header.veli{background:var(--navy)}
+header::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:var(--y)}
+header.veli::after{background:var(--b);opacity:.6}
+header .wrap{position:relative;z-index:1}
+.lvl{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.2);border-radius:18px;padding:10px 14px;margin-top:12px;cursor:pointer}
+.lvl .em{font-size:40px;line-height:1}
+.lvl .bar{background:rgba(255,255,255,.3);margin-top:6px}.lvl .bar i{background:linear-gradient(90deg,var(--y),#fff)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.stat{border-radius:16px;padding:8px 10px;color:#fff}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{font-size:12px;font-weight:700}
+.hbtn{background:rgba(255,255,255,.22);padding:8px 14px;box-shadow:none;font-size:15px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header id="hdr">
+  <div class="wrap">
+    <div class="row sb" style="align-items:flex-start">
+      <div><div id="hello" style="font-weight:800"></div><h1 id="htitle">Bugün ne çalışıyoruz?</h1></div>
+      <button class="hbtn" id="modeBtn">👤 Veli</button>
+    </div>
+    <div id="hStu">
+      <div class="lvl" data-go="puan" role="button" tabindex="0">
+        <div class="em" id="lvEm"></div>
+        <div style="flex:1">
+          <div class="row sb"><b id="lvName"></b><span><b id="xpNow">0</b> XP · <b id="coinNow">0</b> 🪙</span></div>
+          <div class="bar"><i id="lvBar"></i></div>
+          <div style="font-size:12px;opacity:.9;margin-top:4px" id="lvNext"></div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat" style="background:var(--o)"><b id="sStreak">0</b><span>🔥 gün seri</span></div>
+        <div class="stat" style="background:var(--b)"><b id="sToday">0</b><span>⏱ dk bugün</span></div>
+        <div class="stat" style="background:var(--p)"><b id="sWrong">0</b><span>🔁 tekrar</span></div>
+        <div class="stat" style="background:var(--v)"><b id="sNext">—</b><span>📝 sıradaki sınav</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:center;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:var(--mut);flex:1;max-width:130px;padding:6px 2px;font-size:12px;border-radius:12px;box-shadow:none;line-height:1.2}
+nav button span{display:block;font-size:22px}
+nav button.on{background:var(--b);color:#fff}
+nav.veli button.on{background:var(--navy)}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.task .ck{width:36px;height:36px;border-radius:50%;border:3px solid var(--g);background:transparent;padding:0;min-height:0;box-shadow:none;color:#fff;font-size:18px}
+.task.done{background:color-mix(in srgb,var(--g) 10%,var(--card))}
+.task.done .ck{background:var(--g)}
+.task.done .tt{text-decoration:line-through;opacity:.6}
+.tt{font-weight:800}.kind{font-size:12px;font-weight:900}
+.prompt{background:var(--y);color:#3a2a00;border:0}.prompt .mut{color:#5a4600}
+.notice{background:var(--v);color:#fff;border:0}
+</style>
+<main class="wrap">
+<p class="mut demoNote hide" style="margin:14px 0 0">Demo: örnek verilerle çalışır, yapay zekâ cevapları hazır örneklerdir. Veli PIN'i: 1234</p>
+
+<!-- ================= ÖĞRENCİ ================= -->
+<section id="v-bugun">
+  <div id="notices"></div>
+  <div id="activeScreen"></div>
+  <div id="examPrompt"></div>
+  <h2>Bugünün görevleri</h2>
+  <div id="dayBonus"></div>
+  <div id="plan"></div>
+  <h2>Önümüzdeki günler</h2>
+  <div id="upcoming"></div>
+</section>
+
+<style>
+.q{margin:14px 0}.q .qt{font-weight:800;margin-bottom:8px;white-space:pre-wrap}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);margin:6px 0;font-weight:700;box-shadow:none}
+.opt:disabled{opacity:1}
+.opt.sel{border-color:var(--b);background:color-mix(in srgb,var(--b) 15%,var(--card))}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 22%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,var(--card))}
+.exp{font-size:15px;color:var(--mut);margin-top:6px}
+.score{font-size:44px;font-weight:900;color:var(--g)}
+.sum{white-space:pre-wrap}
+.seg{display:flex;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:4px;margin-top:16px;gap:4px}
+.seg button{flex:1;background:transparent;color:var(--mut);box-shadow:none;padding:10px 4px;font-size:15px}
+.seg button.on{background:var(--o);color:#fff}
+.tcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.cover{width:50px;height:66px;border-radius:6px 10px 10px 6px;display:flex;align-items:flex-end;padding:5px;color:#fff;font-weight:900;font-size:11px;line-height:1.1;box-shadow:inset 5px 0 0 rgba(0,0,0,.18)}
+</style>
+<section id="v-calis" class="hide">
+  <div class="seg"><button data-seg="K" class="on">📚 Kitap testleri</button><button data-seg="T">🤖 Yapay zekâ testi</button><button data-seg="O">📘 Özet</button></div>
+  <div id="paneK">
+    <div id="bookTests"></div>
+    <div id="btArea"></div>
+  </div>
+  <div id="paneT" class="hide">
+    <div class="card">
+      <div class="grid">
+        <div><label for="tDers">Ders</label><select id="tDers" class="dersSel"></select></div>
+        <div><label for="tKonu">Konu</label><input id="tKonu" placeholder="Örn. kesirler"></div>
+        <div><label for="tN">Soru sayısı</label><select id="tN"><option>5</option><option selected>10</option><option>15</option></select></div>
+        <div><label for="tLvl">Zorluk</label><select id="tLvl"><option value="kolay">Kolay</option><option value="orta" selected>Orta</option><option value="zor">Zor</option><option value="karışık">Karışık (sınav gibi)</option></select></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="tGen" class="acc">Test oluştur</button><span class="mut" id="tMsg"></span></div>
+    </div>
+    <div id="testArea"></div>
+  </div>
+  <div id="paneO" class="hide">
+    <div class="card">
+      <div class="grid">
+        <div><label for="oDers">Ders</label><select id="oDers" class="dersSel"></select></div>
+        <div><label for="oKonu">Konu</label><input id="oKonu" placeholder="Örn. maddenin halleri"></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="oGen" class="acc">Özet çıkar</button><span class="mut" id="oMsg"></span></div>
+    </div>
+    <div id="sumArea"></div>
+    <h2>Kayıtlı özetler</h2><div id="sumList"></div>
+  </div>
+</section>
+
+<section id="v-yanlis" class="hide">
+  <h2>Yanlış defteri</h2>
+  <p class="mut">Yanlışların 1, 3 ve 7 gün sonra tekrar karşına çıkar. Her doğru tekrar +5 XP. Üç kez doğru yaparsan öğrenilmiş sayılır.</p>
+  <div class="row"><button id="revStart" class="acc">Bugünkü tekrarı başlat</button><span class="mut" id="revMsg"></span></div>
+  <div id="revArea"></div>
+  <h2>Tüm yanlışlar</h2><div id="wrongList"></div>
+</section>
+
+<section id="v-takvim" class="hide">
+  <h2>Sınavlarım ve ödevlerim</h2>
+  <div id="stuItems"></div>
+</section>
+
+<style>
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px}
+.badge{border-radius:18px;padding:14px 10px;text-align:center;background:var(--card);border:3px solid var(--line)}
+.badge .bi{font-size:36px;line-height:1.1}.badge b{display:block;font-size:15px}
+.badge.lock{opacity:.45;filter:grayscale(1)}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.big{font-size:44px;font-weight:900;line-height:1}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.item{border-radius:20px;padding:16px;color:#fff;display:flex;flex-direction:column;gap:6px}
+.item .ic{font-size:40px;line-height:1}
+.item b{font-size:19px}
+.item button{background:#fff;color:#152036;margin-top:auto}
+.cd{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+</style>
+<section id="v-puan" class="hide">
+  <div class="card" style="text-align:center;margin-top:16px">
+    <div style="font-size:64px" id="pEm"></div>
+    <div style="font-size:26px;font-weight:900" id="pLv"></div>
+    <div class="bar" style="margin:10px auto;max-width:420px"><i id="pBar"></i></div>
+    <div class="mut" id="pNext"></div>
+    <div class="row" style="justify-content:center;margin-top:14px;gap:28px">
+      <div><div class="big" style="color:var(--b)" id="pXp">0</div><div class="mut">toplam XP</div></div>
+      <div><div class="big" style="color:var(--o)" id="pCoin">0</div><div class="mut">🪙 harcanabilir coin</div></div>
+    </div>
+  </div>
+  <h2>Ödül mağazası</h2>
+  <p class="mut" id="capNote"></p>
+  <div id="myReq"></div>
+  <div class="shop" id="shop"></div>
+  <h2>Kupalar</h2>
+  <div class="badges" id="badgeList"></div>
+  <h2>Nasıl XP kazanırım?</h2>
+  <div class="card" id="rules"></div>
+  <h2>Son kazanılanlar</h2><div id="histList"></div>
+</section>
+
+<!-- ================= VELİ ================= -->
+<style>
+.vstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.vs{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.vs b{display:block;font-size:28px;line-height:1.1}
+.hb{display:grid;grid-template-columns:7em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.hb .bar{height:16px}
+.tl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tno{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}.thumbs img{width:56px;height:72px;object-fit:cover;border-radius:6px;border:2px solid var(--line)}
+</style>
+<section id="v-vpanel" class="hide">
+  <h2>Onay bekleyenler</h2>
+  <div id="approvals"></div>
+  <h2>Bu hafta</h2>
+  <div class="vstat" id="vStats"></div>
+  <div class="card"><b>Günlük çalışma (dk)</b><div id="vDays" style="margin-top:8px"></div></div>
+  <div class="card"><b>Derslere göre başarı</b><p class="mut" style="margin:2px 0 8px">Kitap ve yapay zekâ testlerindeki doğru oranı</p><div id="vDers"></div></div>
+  <div class="card"><b>Dikkat edilecekler</b><div id="vWarn" style="margin-top:6px"></div></div>
+</section>
+
+<section id="v-vkitap" class="hide">
+  <div id="vkMain">
+    <h2>Test kitapları</h2>
+    <p class="mut">Kitap sayfalarının fotoğrafını yükle; yapay zekâ test numarasını, konusunu ve soruları çıkarır. Cevap anahtarı sayfasını da yükleyince test Çınar'ın planına girer.</p>
+    <div id="vBookList"></div>
+    <h2>Kitap ekle</h2>
+    <div class="card">
+      <div class="grid">
+        <div><label for="bAd">Kitap adı</label><input id="bAd" placeholder="Örn. 5. Sınıf Matematik Soru Bankası"></div>
+        <div><label for="bYay">Yayınevi</label><input id="bYay"></div>
+        <div><label for="bDers">Ders</label><select id="bDers" class="dersSel"></select></div>
+        <div><label for="bSik">Şık sayısı</label><select id="bSik"><option value="3">3 (A-C)</option><option value="4" selected>4 (A-D)</option><option value="5">5 (A-E)</option></select></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="bAdd">Kitabı ekle</button></div>
+    </div>
+  </div>
+  <div id="vkDetail"></div>
+</section>
+
+<section id="v-vtakvim" class="hide">
+  <h2>Ajanda / duyuru fotoğrafı</h2>
+  <div class="card">
+    <p class="mut">Okul ajandasının, Bilfen sınav takviminin ya da duyurunun fotoğraflarını yükle (birden fazla olabilir) veya metni yapıştır. Sınavlar konularıyla birlikte çıkarılır, sen onaylarsın.</p>
+    <label for="impImg">Fotoğraflar</label><input id="impImg" type="file" accept="image/*" multiple>
+    <label for="impText">veya metin</label><textarea id="impText" rows="3" placeholder="Duyuru metnini yapıştır"></textarea>
+    <div class="row" style="margin-top:12px"><button id="impBtn" class="acc">Oku ve çıkar</button><span class="mut" id="impMsg"></span></div>
+  </div>
+  <h2>Google Classroom</h2>
+  <div class="card">
+    <p class="mut">Ödevleri teslim tarihleriyle alır; duyurulardan ve ödev açıklamalarından sınav tarihlerini ve konularını okur.</p>
+    <div class="row"><button id="gcBtn">Classroom'u tara</button><span class="mut" id="gcMsg"></span></div>
+  </div>
+  <div id="impPrev"></div>
+  <h2>Elle ekle</h2>
+  <div class="card">
+    <div class="grid">
+      <div><label for="iType">Tür</label><select id="iType"><option value="sinav">Sınav</option><option value="odev">Ödev</option></select></div>
+      <div><label for="iDers">Ders</label><select id="iDers" class="dersSel"></select></div>
+      <div><label for="iDate">Tarih</label><input id="iDate" type="date"></div>
+    </div>
+    <label for="iTitle">Başlık</label><input id="iTitle" placeholder="Örn. 2. yazılı">
+    <label for="iKonu">Konular (virgülle)</label><input id="iKonu" placeholder="Örn. kesirler, ondalık gösterim">
+    <div class="row" style="margin-top:12px"><button id="addItem">Ekle</button></div>
+  </div>
+  <h2>Takvim ve eşleşen testler</h2>
+  <div id="itemList"></div>
+</section>
+
+<section id="v-vodul" class="hide">
+  <div id="nativeCard" class="hide">
+    <h2>iPad kilidi</h2>
+    <div class="card">
+      <p class="mut">Seçtiğin uygulamalar (oyunlar, YouTube…) normalde kilitli durur. iPad ödülü onaylanınca süresi kadar açılır, süre bitince yeniden kilitlenir.</p>
+      <div id="nativeStatus" style="font-weight:800"></div>
+      <div class="row" style="margin-top:10px"><button id="nAuth" class="sec">Ekran Süresi izni ver</button><button id="nPick">Kilitlenecek uygulamaları seç</button><button id="nLock" class="red">Hemen kilitle</button></div>
+    </div>
+  </div>
+  <h2>Ekran süresi kuralları</h2>
+  <div class="card">
+    <label for="capMin">Günlük en fazla ödül ekran süresi (dk)</label><input id="capMin" type="number" min="0" step="10">
+    <div class="row" style="margin-top:10px"><button id="capSave">Kaydet</button></div>
+  </div>
+  <h2>Ödüller</h2>
+  <div id="vRewards"></div>
+  <h2>Ödül ekle</h2>
+  <div class="card">
+    <div class="grid">
+      <div><label for="rwIc">Simge</label><select id="rwIc"><option>🎮</option><option>📱</option><option>▶️</option><option>🧱</option><option>📺</option><option>🍕</option><option>🎬</option><option>⚽</option><option>🎁</option></select></div>
+      <div><label for="rwName">Ödül</label><input id="rwName" placeholder="Örn. PS5 oynama"></div>
+      <div><label for="rwMin">Ekran süresi (dk, değilse 0)</label><input id="rwMin" type="number" min="0" step="5" value="30"></div>
+      <div><label for="rwCost">Fiyat (coin)</label><input id="rwCost" type="number" min="10" step="10" value="150"></div>
+      <div><label for="rwDev">Cihaz</label><select id="rwDev"><option value="iPad">iPad (kendiliğinden açılır)</option><option>PS5</option><option>TV</option><option value="">Ekran değil</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button id="rwAdd">Ekle</button></div>
+  </div>
+</section>
+
+<section id="v-ayar" class="hide">
+  <h2>Ayarlar</h2>
+  <div class="card">
+    <label for="pName">Öğrencinin adı</label><input id="pName">
+    <label for="pMin">Günlük çalışma hedefi (dakika)</label><input id="pMin" type="number" min="15" max="180" step="5">
+    <label for="pKey">OpenAI API anahtarı</label><input id="pKey" type="password" autocomplete="off" placeholder="sk-...">
+    <p class="mut">Sadece bu cihazda saklanır. Harcama limiti olan ayrı bir proje anahtarı kullan.</p>
+    <label for="pModel">Model (görsel okuyabilen)</label><input id="pModel" placeholder="gpt-4.1-mini">
+    <label for="pCid">Google OAuth Client ID (Classroom)</label><input id="pCid" placeholder="....apps.googleusercontent.com">
+    <label for="pPin">Veli PIN'i (4 hane)</label><input id="pPin" type="password" inputmode="numeric" maxlength="6">
+    <div class="row" style="margin-top:14px"><button id="saveSet">Kaydet</button><button class="sec" id="testKey">Anahtarı dene</button><span class="mut" id="setMsg"></span></div>
+  </div>
+  <h2>Telefon ↔ iPad eşitleme</h2>
+  <div class="card">
+    <p class="mut">Supabase hesabındaki proje bilgileri. İki cihazda da aynı aile hesabıyla giriş yap. Veri olan cihazda önce giriş yap.</p>
+    <label for="syUrl">Supabase proje URL</label><input id="syUrl" placeholder="https://xxxx.supabase.co" autocomplete="off">
+    <label for="syKey">Publishable (anon) key</label><input id="syKey" autocomplete="off">
+    <label for="syMail">Aile hesabı e-posta</label><input id="syMail" type="email" autocomplete="username">
+    <label for="syPass">Şifre</label><input id="syPass" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:12px"><button id="syIn">Giriş yap</button><button class="sec" id="syUp">Hesap oluştur</button><button class="sec" id="syOut">Çıkış</button></div>
+    <p id="syMsg" style="font-weight:800;margin-bottom:0"></p>
+  </div>
+  <h2>Yedek</h2>
+  <div class="card">
+    <p class="mut">Ara ara yedek al (kitap fotoğrafları yedeğe girmez).</p>
+    <div class="row"><button class="sec" id="expBtn">Yedeği indir</button><label style="margin:0"><input type="file" id="impFile" accept="application/json" class="hide"><span class="pill" style="padding:12px 16px;cursor:pointer">Yedekten geri yükle</span></label></div>
+  </div>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,15,30,.6)}
+.ov .card{max-width:420px;width:100%;text-align:center}
+#timer{background:var(--b);color:#fff;flex-direction:column;gap:18px;text-align:center}
+#tClock{font-size:clamp(80px,20vw,160px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#tLabel{font-size:22px;font-weight:800;max-width:600px}
+#timer button{background:#fff;color:var(--b)}#timer button.acc{background:var(--y);color:#3a2a00}
+#imgOv{background:rgba(0,0,0,.85);flex-direction:column}
+#imgOv img{max-width:100%;max-height:80vh;border-radius:8px}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:800;z-index:40;max-width:90vw;text-align:center}
+#toast.pts{background:var(--y);color:#3a2a00;font-size:18px}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:45;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.pop{animation:pop .4s ease-out}@keyframes pop{from{transform:scale(.6);opacity:0}}
+.pin{font-size:32px;letter-spacing:12px;text-align:center}
+</style>
+<div id="timer" class="ov hide" role="dialog" aria-label="Odak zamanlayıcısı">
+  <div id="tPhase" class="pill" style="background:rgba(255,255,255,.25);color:#fff">Odak</div>
+  <div id="tLabel"></div><div id="tClock">20:00</div>
+  <div class="row" style="justify-content:center"><button id="tPause">Duraklat</button><button id="tDone" class="acc">Bitirdim</button><button id="tClose" class="sec" style="color:#fff;border-color:rgba(255,255,255,.5)">Vazgeç</button></div>
+  <p style="opacity:.9;max-width:420px">20 dakika odak, sonra 5 dakika mola. Her dakika +1 XP</p>
+</div>
+<div id="lvlUp" class="ov hide"><div class="card pop"><div style="font-size:80px" id="luEm"></div><h2 style="margin:6px 0">LEVEL UP!</h2><p id="luTx"></p><button id="luOk" class="gold">Devam!</button></div></div>
+<div id="pinOv" class="ov hide"><div class="card pop"><h2 style="margin:0 0 6px" id="pinTitle">Veli girişi</h2><p class="mut" id="pinMsg">PIN'i gir</p><input id="pinIn" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div class="row" style="justify-content:center;margin-top:12px"><button id="pinOk">Giriş</button><button class="sec" id="pinCancel">Vazgeç</button></div></div></div>
+<div id="imgOv" class="ov hide"><img id="imgBig" alt="Kitap sayfası"><button id="imgClose" style="margin-top:12px">Kapat</button></div>
+<div id="toast" class="hide"></div>
+<nav id="nav"></nav>
+
+<script>
+{
+const DEMO=false;
+const KEY='cinar_v1';
+const DERSLER=['Türkçe','Matematik','Fen Bilimleri','Sosyal Bilgiler','İngilizce','Din Kültürü'];
+const RENK={'Türkçe':'#ff3b4e','Matematik':'#2f6bff','Fen Bilimleri':'#12b05a','Sosyal Bilgiler':'#ff7a1a','İngilizce':'#8b5cf6','Din Kültürü':'#0fb5ae'};
+const col=d=>RENK[d]||'#5b6785';
+const LV=[[0,'Tahta','🪵'],[100,'Taş','🪨'],[250,'Demir','⛓️'],[450,'Altın','🟨'],[700,'Elmas','💎'],[1000,'Netherite','🔥'],[1400,'Bronz Kupa','🥉'],[1900,'Gümüş Kupa','🥈'],[2500,'Altın Kupa','🥇'],[3300,'Platin Kupa','🏆']];
+const TIER={bronz:{c:'#c47a3a',xp:15,ad:'Bronz'},gumus:{c:'#9aa6b8',xp:30,ad:'Gümüş'},altin:{c:'#f2b600',xp:90,ad:'Altın'},platin:{c:'#7fd3ff',xp:300,ad:'Platin'}};
+const P={giris:10,dk:1,planTam:30,testDogru:5,testTam:25,kitapDogru:4,kitapTam:25,tekrar:5,ozet:10};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const trDate=s=>parse(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
+const LET='ABCDE';
+const norm=s=>String(s||'').toLocaleLowerCase('tr').split(/[^a-zçğıöşü0-9]+/).filter(w=>w.length>2&&!['testi','test','konu','ünite','sınav'].includes(w)).map(w=>w.slice(0,5));
+
+let S={profile:{name:'Çınar',minutes:50,apiKey:'',model:'gpt-4.1-mini',clientId:''},veli:{pin:'',maxEkran:90},items:[],wrongs:[],log:{},done:{},summaries:[],books:[],
+  pts:{total:0,spent:0,hist:[]},res:{},badges:{},logins:{},bonus:{},stats:{tests:0,tasks:0,rev:0,ok:{},all:{}},approvals:[],screen:[],notices:[],
+  rewards:[{id:'r1',ic:'🎮',name:'PS5 oynama',mins:30,cost:150,dev:'PS5'},{id:'r2',ic:'📱',name:'Tablette oyun',mins:30,cost:120,dev:'iPad'},{id:'r3',ic:'▶️',name:'YouTube izleme',mins:20,cost:80,dev:'iPad'},{id:'r4',ic:'🧱',name:'Minecraft',mins:45,cost:180,dev:'iPad'},{id:'r5',ic:'🍕',name:'Hafta sonu pizza',mins:0,cost:400,dev:''}]};
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);for(const k in o)S[k]=o[k]}}catch(e){}
+S.stats.ok=S.stats.ok||{};S.stats.all=S.stats.all||{};S.res=S.res||{};
+for(const b of S.books||[])for(const t of b.tests||[])if('res' in t){if(t.res)S.res[t.id]=t.res;delete t.res}
+for(const r of S.rewards)if(r.dev===undefined)r.dev=/PS5/i.test(r.name)?'PS5':r.mins?'iPad':'';
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi: depolama dolu olabilir')}};
+const save=()=>{saveLocal();syncSoon()};
+let mode='ogr';
+
+/* ---------- image store (IndexedDB) ---------- */
+const idb=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('cinar_img',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  return{put:async(k,v)=>{try{const d=await db();await new Promise((res,rej)=>{const t=d.transaction('img','readwrite');t.objectStore('img').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}},
+    get:async k=>{try{const d=await db();return await new Promise((res,rej)=>{const r=d.transaction('img').objectStore('img').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){return null}}}})();
+function compress(file,max=1500){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75))};im.onerror=()=>rej(new Error('Görsel açılamadı'));im.src=u})}
+async function showImg(id){let d=await idb.get(id);if(!d)d=await cloudImg(id);if(!d){toast('Sayfa görseli bulunamadı');return}$('imgBig').src=d;$('imgOv').classList.remove('hide')}
+$('imgClose').onclick=()=>$('imgOv').classList.add('hide');
+
+/* ---------- toast, confetti ---------- */
+function toast(m,cls){const t=$('toast');t.textContent=m;t.className=cls||'';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='hide',2800)}
+function confetti(n=40){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cs=['#ff3b4e','#2f6bff','#12b05a','#ffcc1f','#ff7a1a','#8b5cf6'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%cs.length];d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}}
+
+/* ---------- XP, levels, trophies ---------- */
+const lvOf=t=>{let i=0;while(i+1<LV.length&&t>=LV[i+1][0])i++;return i};
+const coins=()=>S.pts.total-S.pts.spent;
+function award(n,why,quiet){
+  if(!n)return;
+  const before=lvOf(S.pts.total);
+  S.pts.total=Math.max(0,S.pts.total+n);
+  S.pts.hist.unshift({d:today(),n,why});S.pts.hist=S.pts.hist.slice(0,80);
+  const after=lvOf(S.pts.total);
+  if(mode==='veli'&&n>0){S.notices.push(`+${n} XP · ${why}`);if(after>before)S.notices.push(`LEVEL UP! Artık ${LV[after][2]} ${LV[after][1]} seviyesindesin!`);save();if(n>0)checkBadges();return}
+  save();
+  if(after>before){$('luEm').textContent=LV[after][2];$('luTx').textContent=`Seviye ${after+1}: ${LV[after][1]}! Böyle devam ${S.profile.name||''} 💪`;$('lvlUp').classList.remove('hide');confetti(80)}
+  else if(!quiet&&n>0){toast(`+${n} XP · ${why}`,'pts');if(n>=25)confetti(n>=100?90:40)}
+  if(n>0)checkBadges();
+}
+const BADGES=[
+  {id:'ilk',em:'👣',t:'bronz',ad:'İlk adım',ac:'İlk görevini bitir',ok:()=>S.stats.tasks>=1},
+  {id:'seri3',em:'🔥',t:'bronz',ad:'Isınma turu',ac:'3 gün üst üste çalış',ok:()=>streak()>=3},
+  {id:'test10',em:'✏️',t:'bronz',ad:'Test avcısı',ac:'10 test çöz',ok:()=>S.stats.tests>=10},
+  {id:'seri7',em:'🚀',t:'gumus',ad:'Combo x7',ac:'7 gün üst üste çalış',ok:()=>streak()>=7},
+  {id:'tam',em:'💯',t:'gumus',ad:'Flawless',ac:'Bir testi hatasız bitir',ok:()=>!!S.stats.perfect},
+  {id:'tekrar20',em:'🧠',t:'gumus',ad:'Hafıza modu',ac:'20 tekrar sorusunu doğru yap',ok:()=>S.stats.rev>=20},
+  {id:'plan5',em:'🗓️',t:'gumus',ad:'Görev ustası',ac:'5 gün planın tamamını bitir',ok:()=>Object.keys(S.bonus).length>=5},
+  {id:'yuz',em:'🥇',t:'altin',ad:'Boss savaşı: 100',ac:'Bir sınavdan 100 al',ok:()=>S.items.some(i=>i.score===100)},
+  {id:'seri30',em:'⚡',t:'altin',ad:'30 günlük seri',ac:'30 gün üst üste çalış',ok:()=>streak()>=30},
+  {id:'kitap',em:'📚',t:'altin',ad:'Kitap bitirici',ac:'Bir kitabın tüm testlerini bitir',ok:()=>S.books.some(b=>b.tests.length>2&&b.tests.every(t=>R(t)))},
+  {id:'platin',em:'🏆',t:'platin',ad:'Platin',ac:'Diğer tüm kupaları topla',ok:()=>BADGES.filter(b=>b.id!=='platin').every(b=>S.badges[b.id])}
+];
+function checkBadges(){for(const b of BADGES){if(!S.badges[b.id]&&b.ok()){S.badges[b.id]=today();save();const tr=TIER[b.t];setTimeout(()=>{toast(`${b.em} ${tr.ad} kupa: ${b.ad}! +${tr.xp} XP`,'pts');confetti(60)},900);award(tr.xp,`${tr.ad} kupa: ${b.ad}`,true)}}}
+function streak(){let n=0,d=today();if(!(S.log[d]>0))d=addDays(d,-1);while(S.log[d]>0){n++;d=addDays(d,-1)}return n}
+const examPts=s=>Math.round(s/4)+(s>=85?25:0)+(s===100?100:0);
+function track(ders,ok,all){S.stats.ok[ders]=(S.stats.ok[ders]||0)+ok;S.stats.all[ders]=(S.stats.all[ders]||0)+all}
+
+/* ---------- books helpers ---------- */
+const R=t=>S.res[t.id];
+const ready=t=>t.qs.length>0&&t.qs.every(q=>q.ans);
+const allTests=()=>S.books.flatMap(b=>b.tests.map(t=>({b,t})));
+function matchTests(exam){
+  const kw=norm(exam.konu||'');if(!kw.length)return[];
+  return allTests().filter(x=>x.b.ders===exam.ders&&ready(x.t)&&!R(x.t)).map(x=>({...x,s:norm(x.t.konu).filter(w=>kw.includes(w)).length})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||a.t.no-b.t.no);
+}
+const findTest=(bid,tid)=>{const b=S.books.find(x=>x.id===bid);return b?{b,t:b.tests.find(x=>x.id===tid)}:{}};
+
+/* ---------- planning ---------- */
+function buildPlan(day){
+  const t=[],off=Math.max(0,diff(today(),day)),used=new Set();
+  const dueW=S.wrongs.filter(w=>w.stage<3&&w.due<=day);
+  if(dueW.length)t.push({id:'rev-'+day,kind:'Tekrar',c:'#ff4d7d',title:`Yanlış defteri: ${dueW.length} soru`,min:Math.min(20,5+dueW.length*2),pr:1,act:'yanlis'});
+  for(const it of S.items){
+    const d=diff(day,it.date);
+    if(it.type==='odev'&&!it.done&&d>=0&&d<=3)
+      t.push({id:`odev-${it.id}-${day}`,kind:'Ödev',c:col(it.ders),title:`${it.ders}: ${it.title}`,sub:d===0?'Bugün teslim!':`${d} gün sonra teslim`,min:20,pr:d===0?0:2+d,ders:it.ders});
+    if(it.type==='sinav'&&d>=1&&d<=10){
+      const konu=it.konu||it.title,L=matchTests(it).filter(x=>!used.has(x.t.id));
+      let a,act,extra={};
+      if(d%2===0&&d>3){a=`Konu özeti: ${konu.split(',')[0]}`;act='ozet'}
+      else if(L.length){const x=L[Math.min(off,L.length-1)];used.add(x.t.id);a=`${x.t.konu} · Test ${x.t.no}`;act='kitap';extra={book:x.b.id,test:x.t.id,sub2:x.b.ad}}
+      else{a=d===1?'Genel tekrar + deneme testi':'Deneme testi çöz';act='test'}
+      t.push({id:`sinav-${it.id}-${day}`,kind:'Sınav hazırlık',c:col(it.ders),title:`${it.ders}: ${a}`,sub:`${it.title} · ${d} gün kaldı${extra.sub2?' · '+extra.sub2:''}`,min:d<=2?25:20,pr:1.5+d/2,act,ders:it.ders,konu,...extra});
+    }
+  }
+  const rest=allTests().filter(x=>ready(x.t)&&!R(x.t)&&!used.has(x.t.id)).sort((a,b)=>a.b.tests.filter(t=>R(t)).length/a.b.tests.length-b.b.tests.filter(t=>R(t)).length/b.b.tests.length||a.t.no-b.t.no);
+  if(rest.length){const x=rest[off%rest.length];t.push({id:`kitap-${x.t.id}-${day}`,kind:'Kitap testi',c:col(x.b.ders),title:`${x.b.ders}: ${x.t.konu} · Test ${x.t.no}`,sub:`${x.b.ad} · ${x.t.qs.length} soru`,min:Math.max(15,Math.round(x.t.qs.length*1.5)),pr:6,act:'kitap',book:x.b.id,test:x.t.id})}
+  t.sort((a,b)=>a.pr-b.pr);
+  const out=[];let sum=0;
+  for(const x of t){if(out.length&&sum+x.min>S.profile.minutes)continue;out.push(x);sum+=x.min}
+  return {tasks:out,total:sum,skipped:t.length-out.length};
+}
+
+/* ---------- navigation & mode ---------- */
+const NAV={ogr:[['bugun','🏠','Bugün'],['calis','✏️','Çalış'],['yanlis','🔁','Tekrar'],['takvim','📅','Takvim'],['puan','🏆','Ödüller']],
+  veli:[['vpanel','📊','Panel'],['vkitap','📚','Kitaplar'],['vtakvim','📅','Takvim'],['vodul','🎁','Ödüller'],['ayar','⚙️','Ayarlar']]};
+const VIEWS=['bugun','calis','yanlis','takvim','puan','vpanel','vkitap','vtakvim','vodul','ayar'];
+let view='bugun';
+function buildNav(){$('nav').className=mode==='veli'?'veli':'';$('nav').innerHTML=NAV[mode].map(([v,i,t])=>`<button data-go="${v}"><span>${i}</span>${t}</button>`).join('');$('nav').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+function go(v){view=v;VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v==='vkitap')vBook=null;if(v==='calis'&&!bt)renderBookTests();render();scrollTo(0,0)}
+document.querySelector('.lvl').onclick=()=>go('puan');
+function setMode(m){mode=m;$('hdr').classList.toggle('veli',m==='veli');$('hStu').classList.toggle('hide',m==='veli');$('modeBtn').textContent=m==='veli'?'🔒 Öğrenci moduna dön':'👤 Veli';$('htitle').textContent=m==='veli'?'Veli paneli':'Bugün ne çalışıyoruz?';buildNav();go(m==='veli'?'vpanel':'bugun')}
+$('modeBtn').onclick=()=>{if(mode==='veli'){setMode('ogr');return}
+  $('pinTitle').textContent=S.veli.pin?'Veli girişi':'Veli PIN\'i belirle';$('pinMsg').textContent=S.veli.pin?'PIN\'i gir':'Çınar\'ın bilmediği 4 haneli bir PIN seç';$('pinIn').value='';$('pinOv').classList.remove('hide');$('pinIn').focus()};
+$('pinOk').onclick=()=>{const v=$('pinIn').value.trim();if(!S.veli.pin){if(!/^\d{4,6}$/.test(v)){$('pinMsg').textContent='4-6 haneli rakam gir';return}S.veli.pin=v;save()}else if(v!==S.veli.pin){$('pinMsg').textContent='Yanlış PIN';$('pinIn').value='';return}$('pinOv').classList.add('hide');if(!NAT()){try{localStorage.setItem('cinar_role','veli')}catch(e){}}setMode('veli')};
+$('pinIn').onkeydown=e=>{if(e.key==='Enter')$('pinOk').click()};
+$('pinCancel').onclick=()=>$('pinOv').classList.add('hide');
+$('luOk').onclick=()=>$('lvlUp').classList.add('hide');
+document.querySelectorAll('.dersSel').forEach(s=>s.innerHTML=DERSLER.map(d=>`<option>${d}</option>`).join(''));
+document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>seg(b.dataset.seg));
+function seg(k){document.querySelectorAll('[data-seg]').forEach(x=>x.classList.toggle('on',x.dataset.seg===k));['K','T','O'].forEach(x=>$('pane'+x).classList.toggle('hide',x!==k))}
+
+/* ---------- render: student ---------- */
+function render(){
+  checkUnlocks();
+  const day=today(),p=S.profile,tot=S.pts.total,li=lvOf(tot),lv=LV[li],nx=LV[li+1];
+  $('hello').textContent=`${mode==='veli'?'':'Merhaba '+(p.name||'')+'! · '}${trDate(day)}`;
+  const pct=nx?Math.round((tot-lv[0])/(nx[0]-lv[0])*100):100,nxt=nx?`${nx[0]-tot} XP sonra: ${nx[2]} ${nx[1]}`:'Maksimum seviye!';
+  $('lvEm').textContent=lv[2];$('lvName').textContent=`Lv ${li+1} · ${lv[1]}`;$('xpNow').textContent=tot;$('coinNow').textContent=coins();$('lvBar').style.width=pct+'%';$('lvNext').textContent=nxt;
+  $('sStreak').textContent=streak();$('sToday').textContent=S.log[day]||0;
+  $('sWrong').textContent=S.wrongs.filter(w=>w.stage<3&&w.due<=day).length;
+  const ne=S.items.filter(i=>i.type==='sinav'&&i.date>=day).sort((a,b)=>a.date<b.date?-1:1)[0];
+  $('sNext').textContent=ne?`${diff(day,ne.date)} gün`:'—';
+  if(mode==='veli'){renderVeli();return}
+
+  /* notices from parent approvals */
+  if(S.notices.length){$('notices').innerHTML=`<div class="card notice"><b>📣 Velinden haber var!</b>${S.notices.map(n=>`<div>${esc(n)}</div>`).join('')}<button class="gold" id="ntOk" style="margin-top:8px">Süper!</button></div>`;$('ntOk').onclick=()=>{S.notices=[];save();confetti(70);render()}}else $('notices').innerHTML='';
+  renderActive();
+
+  const pend=S.items.filter(i=>i.type==='sinav'&&i.date<=day&&i.score==null&&i.pending==null&&diff(i.date,day)<=21);
+  $('examPrompt').innerHTML=pend.map(i=>`<div class="card prompt"><b>📝 ${esc(i.ders)} sınavın nasıl geçti?</b><div class="mut">${esc(i.title)} · ${esc(trDate(i.date))}. Notunu gir, velin onaylayınca XP kazan. 100 alırsan +100 XP ekstra!</div><div class="row" style="margin-top:8px"><input type="number" min="0" max="100" inputmode="numeric" placeholder="Not" style="width:110px" id="sc-${i.id}"><button class="grn" data-sc="${i.id}">Gönder</button></div></div>`).join('');
+  $('examPrompt').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>sendScore(b.dataset.sc,$('sc-'+b.dataset.sc).value));
+
+  const {tasks,total,skipped}=buildPlan(day),done=S.done[day]||[],nd=done.filter(d=>tasks.some(t=>t.id===d)).length;
+  $('dayBonus').innerHTML=tasks.length?`<div class="card" style="padding:12px 16px"><div class="row sb"><b>${nd}/${tasks.length} görev · ~${total} dk</b><span class="pill" style="background:var(--y);color:#3a2a00">${S.bonus[day]?'✓ Bonus alındı':`Hepsi: +${P.planTam} XP`}</span></div><div class="bar" style="margin-top:8px"><i style="width:${Math.round(nd/tasks.length*100)}%"></i></div>${skipped?`<div class="mut" style="margin-top:6px">${skipped} görev sonraki günlere kaldı.</div>`:''}</div>`:'';
+  $('plan').innerHTML=tasks.length?tasks.map(x=>`<div class="card task ${done.includes(x.id)?'done':''}" style="border-color:${x.c}66">
+    <button class="ck" data-ck="${esc(x.id)}" data-min="${x.min}" aria-label="Tamamlandı">${done.includes(x.id)?'✓':''}</button>
+    <div><div class="kind" style="color:${x.c}">${esc(x.kind)} · ${x.min} dk</div><div class="tt">${esc(x.title)}</div>${x.sub?`<div class="mut">${esc(x.sub)}</div>`:''}</div>
+    <button data-start="${esc(x.id)}" style="background:${x.c}">Başla</button></div>`).join('')
+    :`<div class="card"><b>Bugün planlı görev yok.</b><p class="mut">Boş vaktinde Çalış sekmesinden bir kitap testi çözebilirsin.</p></div>`;
+  $('plan').querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>toggleDone(b.dataset.ck,+b.dataset.min));
+  $('plan').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>startTask(tasks.find(t=>t.id===b.dataset.start)));
+
+  let up='';
+  for(let i=1;i<=6;i++){const d=addDays(day,i),pl=buildPlan(d);if(pl.tasks.length)up+=`<div class="card"><b>${esc(trDate(d))}</b> <span class="pill">${pl.total} dk</span><div class="mut">${pl.tasks.map(t=>esc(t.title)).join(' · ')}</div></div>`}
+  $('upcoming').innerHTML=up||'<p class="mut">Önümüzdeki günler boş görünüyor.</p>';
+
+  const its=[...S.items].filter(i=>i.date>=addDays(day,-14)).sort((a,b)=>a.date<b.date?-1:1);
+  $('stuItems').innerHTML=its.length?its.map(i=>`<div class="card" style="border-color:${col(i.ders)}66"><span class="pill" style="background:${col(i.ders)};color:#fff">${i.type==='sinav'?'Sınav':'Ödev'}</span> <b>${esc(i.ders)}</b> · ${esc(i.title)}<div class="mut">${esc(trDate(i.date))}${i.konu?' · '+esc(i.konu):''}</div>${i.score!=null?`<div style="font-weight:900">Not: ${i.score} ${i.score===100?'🥇':''}</div>`:i.pending!=null?`<div class="mut">Not ${i.pending} · veli onayı bekleniyor</div>`:''}</div>`).join(''):'<p class="mut">Henüz kayıt yok.</p>';
+
+  const ws=[...S.wrongs].sort((a,b)=>a.due<b.due?-1:1);
+  $('wrongList').innerHTML=ws.length?ws.map(w=>`<div class="card" style="border-color:${col(w.ders)}66"><div class="row sb"><span class="pill" style="background:${col(w.ders)};color:#fff">${esc(w.ders)}${w.konu?' · '+esc(w.konu):''}</span><span class="mut">${w.stage>=3?'✓ Öğrenildi':'Sonraki: '+esc(trDate(w.due))} · ${'●'.repeat(w.stage)}${'○'.repeat(Math.max(0,3-w.stage))}</span></div><div style="margin-top:6px">${w.src?`<span class="mut">📖 ${esc(w.src)}</span><br>`:''}${esc(w.q)}</div></div>`).join(''):'<p class="mut">Yanlış defterin boş.</p>';
+  $('revMsg').textContent=`${S.wrongs.filter(w=>w.stage<3&&w.due<=day).length} soru bekliyor`;
+
+  $('sumList').innerHTML=S.summaries.length?S.summaries.map(s=>`<details class="card"><summary><b>${esc(s.ders)}</b> · ${esc(s.konu)} <span class="mut">${esc(s.date)}</span></summary><div class="sum" style="margin-top:10px">${esc(s.text)}</div></details>`).join(''):'<p class="mut">Henüz özet yok.</p>';
+
+  /* rewards page */
+  $('pEm').textContent=lv[2];$('pLv').textContent=`Lv ${li+1} · ${lv[1]}`;$('pBar').style.width=pct+'%';$('pNext').textContent=nxt;$('pXp').textContent=tot;$('pCoin').textContent=coins();
+  const used=screenUsed(day),cap=S.veli.maxEkran;
+  $('capNote').textContent=`Bugün ödül ekran süresi: ${used}/${cap} dk. Coin harcamak seviyeni düşürmez; XP hep kalır.`;
+  const mine=S.screen.filter(r=>r.status==='bekliyor');
+  $('myReq').innerHTML=mine.map(r=>`<div class="card prompt">⏳ <b>${esc(r.ic)} ${esc(r.name)}</b> · velinin onayı bekleniyor</div>`).join('');
+  const c=coins();
+  $('shop').innerHTML=S.rewards.map((r,i)=>{const can=c>=r.cost&&(!r.mins||used+r.mins<=cap);const bg=['#2f6bff','#8b5cf6','#ff3b4e','#12b05a','#ff7a1a','#0fb5ae'][i%6];
+    return `<div class="item" style="background:${bg}"><div class="ic">${esc(r.ic)}</div><b>${esc(r.name)}</b><div>${r.mins?r.mins+' dk · ':''}${r.cost} 🪙</div>${r.dev==='iPad'&&r.mins?'<div style="font-size:13px;opacity:.9">🔓 Onaylanınca iPad\'de kendiliğinden açılır</div>':r.dev?`<div style="font-size:13px;opacity:.9">${esc(r.dev)}: velin açar</div>`:''}<div class="bar" style="background:rgba(255,255,255,.3)"><i style="width:${Math.min(100,Math.round(c/r.cost*100))}%;background:#fff"></i></div><button data-buy="${r.id}" ${can?'':'disabled'}>${c<r.cost?`${r.cost-c} 🪙 eksik`:r.mins&&used+r.mins>cap?'Bugünkü limit doldu':'İste'}</button></div>`}).join('');
+  $('shop').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy,b));
+  $('badgeList').innerHTML=BADGES.map(b=>{const tr=TIER[b.t];return `<div class="badge ${S.badges[b.id]?'':'lock'}" style="border-color:${tr.c}"><div class="bi">${b.em}</div><b>${esc(b.ad)}</b><div class="pill" style="background:${tr.c};color:#fff;margin:4px 0">${tr.ad} · ${tr.xp} XP</div><div class="mut">${esc(b.ac)}</div></div>`}).join('');
+  $('rules').innerHTML=[['Her gün uygulamaya gir',P.giris],['Çalıştığın her dakika',P.dk],['Günün tüm görevlerini bitir',P.planTam],['Kitap testinde her doğru',P.kitapDogru],['Kitap testini hatasız bitir',P.kitapTam],['Yapay zekâ testinde her doğru',P.testDogru],['Tekrar sorusunu doğru yap',P.tekrar],['Konu özeti çalış',P.ozet],['Kupa','15 / 30 / 90 / 300'],['Sınav notu','not ÷ 4'],['Sınavdan 85+','+25'],['Sınavdan 100','+100 ekstra']].map(r=>`<div class="rw" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${r[0]}</span><b style="color:var(--b)">${typeof r[1]==='number'?'+'+r[1]:r[1]} XP</b></div>`).join('')+'<p class="mut" style="margin-bottom:0">Kazandığın her XP aynı zamanda 1 🪙 coin olur.</p>';
+  $('histList').innerHTML=S.pts.hist.slice(0,15).map(h=>`<div class="rw card" style="padding:10px 14px;margin:6px 0"><span>${esc(h.why)} <span class="mut">${esc(h.d)}</span></span><b style="color:${h.n>0?'var(--g)':'var(--bad)'}">${h.n>0?'+':''}${h.n}</b></div>`).join('')||'<p class="mut">Henüz XP yok.</p>';
+}
+const screenUsed=d=>S.screen.filter(r=>r.date===d&&r.status!=='red').reduce((a,r)=>a+(r.mins||0),0);
+function renderActive(){
+  const now=Date.now(),act=S.screen.filter(r=>r.status==='aktif'&&r.end>now);
+  $('activeScreen').innerHTML=act.map(r=>`<div class="card" style="background:var(--v);color:#fff;border:0;margin-top:16px"><div class="row sb"><b style="font-size:20px">${esc(r.ic)} ${esc(r.name)} süren başladı!</b><span class="cd" data-end="${r.end}"></span></div><div style="opacity:.9;font-size:14px">Süre bitince bırakmayı unutma, söz verdik 🤝</div></div>`).join('');
+  tickCd();
+}
+function tickCd(){document.querySelectorAll('[data-end]').forEach(e=>{const s=Math.max(0,Math.round((+e.dataset.end-Date.now())/1000));e.textContent=s?`${pad(Math.floor(s/60))}:${pad(s%60)}`:'Bitti'})}
+setInterval(tickCd,1000);
+function buy(id,btn){const r=S.rewards.find(x=>x.id===id);if(!r||coins()<r.cost)return;
+  if(btn.dataset.c!=='1'){btn.dataset.c='1';btn.textContent='Emin misin? Tekrar bas';return}
+  S.pts.spent+=r.cost;S.pts.hist.unshift({d:today(),n:-r.cost,why:'Ödül isteği: '+r.name});
+  S.screen.push({id:uid(),rid:r.id,ic:r.ic,name:r.name,mins:r.mins,cost:r.cost,date:today(),status:'bekliyor'});save();
+  toast(`${r.ic} İsteğin velinin onayına gitti!`,'pts');render()}
+function sendScore(id,v){const s=Math.round(+v);if(v===''||isNaN(s)||s<0||s>100){toast('0-100 arası bir not gir');return}
+  const i=S.items.find(x=>x.id===id);i.pending=s;save();toast('Not velinin onayına gönderildi 👍');render()}
+
+function markDone(id,min){
+  const d=today();S.done[d]=S.done[d]||[];
+  if(S.done[d].includes(id))return false;
+  S.done[d].push(id);S.log[d]=(S.log[d]||0)+min;S.stats.tasks++;save();
+  const {tasks}=buildPlan(d);
+  if(!S.bonus[d]&&tasks.length&&tasks.every(t=>S.done[d].includes(t.id))){S.bonus[d]=true;save();setTimeout(()=>award(P.planTam,'Günün görevleri tamam! 🎉'),1200)}
+  return true;
+}
+function toggleDone(id,min){
+  const d=today();
+  if((S.done[d]||[]).includes(id)){S.done[d]=S.done[d].filter(x=>x!==id);S.log[d]=Math.max(0,(S.log[d]||0)-min);S.stats.tasks=Math.max(0,S.stats.tasks-1);award(-min,'Görev geri alındı',true)}
+  else{markDone(id,min);award(min*P.dk,'Görev tamamlandı')}
+  render();
+}
+let curTask=null;
+function startTask(t){
+  if(!t)return;curTask=t;
+  if(t.act==='test'){go('calis');seg('T');$('tDers').value=t.ders;$('tKonu').value=(t.konu||'').split(',')[0];$('tLvl').value='karışık';return}
+  if(t.act==='ozet'){go('calis');seg('O');$('oDers').value=t.ders;$('oKonu').value=(t.konu||'').split(',')[0];return}
+  if(t.act==='yanlis'){curTask=null;go('yanlis');startReview();return}
+  if(t.act==='kitap'){go('calis');seg('K');openBT(t.book,t.test);return}
+  curTask=null;openTimer(t);
+}
+function finishCurTask(){if(curTask){const t=curTask;curTask=null;if(markDone(t.id,t.min))award(t.min,'Görev tamamlandı',true)}}
+
+/* ---------- timer ---------- */
+let tm={left:0,run:false,task:null,phase:'odak',iv:null,spent:0};
+function openTimer(task){tm={left:20*60,run:true,task,phase:'odak',iv:null,spent:0};$('tLabel').textContent=task?task.title:'Serbest çalışma';$('tPhase').textContent='Odak';$('timer').classList.remove('hide');$('tPause').textContent='Duraklat';tick();tm.iv=setInterval(tick,1000)}
+function tick(){if(tm.run){tm.left--;if(tm.phase==='odak')tm.spent++}
+  if(tm.left<=0){if(tm.phase==='odak'){tm.phase='mola';tm.left=5*60;$('tPhase').textContent='Mola';beep()}else{tm.phase='odak';tm.left=20*60;$('tPhase').textContent='Odak';beep()}}
+  $('tClock').textContent=`${pad(Math.floor(tm.left/60))}:${pad(tm.left%60)}`}
+function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.4)}catch(e){}}
+function closeTimer(){clearInterval(tm.iv);$('timer').classList.add('hide')}
+$('tPause').onclick=()=>{tm.run=!tm.run;$('tPause').textContent=tm.run?'Duraklat':'Devam'};
+$('tClose').onclick=closeTimer;
+$('tDone').onclick=()=>{closeTimer();const d=today(),m=Math.max(1,Math.round(tm.spent/60));
+  if(!(tm.task&&markDone(tm.task.id,m)))S.log[d]=(S.log[d]||0)+m;save();award(m*P.dk,'Odaklı çalışma: '+m+' dk');render()};
+
+/* ---------- LLM ---------- */
+async function llm(messages){
+  if(DEMO)return mock(messages);
+  const k=S.profile.apiKey;if(!k)throw new Error('Önce Ayarlar\'a OpenAI anahtarını gir.');
+  const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},
+    body:JSON.stringify({model:S.profile.model||'gpt-4.1-mini',messages,response_format:{type:'json_object'}})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error?.message||('Hata '+r.status));
+  return JSON.parse(j.choices[0].message.content);
+}
+const SYS='Sen Türkiye\'de MEB müfredatını takip eden 5. sınıf öğrencisine yardım eden sabırlı, cesaretlendirici bir öğretmensin. Dil sade ve 10-11 yaşına uygun olsun. Yalnızca istenen JSON biçiminde cevap ver.';
+function kq(a,b,n){const s=a+b;return{q:`${a}/${n} + ${b}/${n} işleminin sonucu kaçtır?`,opts:[`${s}/${n}`,`${s}/${2*n}`,`${a*b}/${n}`,`${Math.abs(a-b)}/${n}`]}}
+async function mock(messages){await new Promise(r=>setTimeout(r,800));const t=JSON.stringify(messages);
+  if(t.includes('çoktan seçmeli'))return {questions:[
+    {q:'Bir pizzanın 1/2\'sini Ali, 1/4\'ünü Ayşe yedi. Pizzanın ne kadarı yendi?',options:['3/4','2/6','1/6','2/4'],answer:0,explanation:'1/2 = 2/4 olur. 2/4 + 1/4 = 3/4.'},
+    {q:'Hangisi 3/5\'e denktir?',options:['6/10','5/3','3/10','6/5'],answer:0,explanation:'Pay ve paydayı 2 ile genişletirsek 6/10 olur.'},
+    {q:'0,7 ondalık gösteriminin kesir hâli hangisidir?',options:['7/100','7/10','70/10','1/7'],answer:1,explanation:'Virgülden sonra bir basamak varsa payda 10 olur.'},
+    {q:'Hangi kesir en büyüktür?',options:['2/9','2/5','2/7','2/3'],answer:3,explanation:'Payları eşit kesirlerde paydası küçük olan daha büyüktür.'}]};
+  if(t.includes('çalışma özeti'))return {ozet:'ANA FİKİR\nKesirler bir bütünün eş parçalarını gösterir.\n\nBİLMEN GEREKENLER\n• Paydaları eşit kesirler toplanırken paylar toplanır, payda aynı kalır.\n• Paydalar farklıysa önce genişletme ile eşitlenir.\n• Payları eşitse paydası küçük olan kesir daha büyüktür.\n\nÖRNEK\n1/3 + 1/6 = 2/6 + 1/6 = 3/6 = 1/2\n\nDİKKAT!\nPaydaları toplamak en sık hata: 1/2 + 1/4 ≠ 2/6\n\nKENDİNİ DENE\n1) 2/5 + 1/5 = ?\n2) 3/4 mü büyük, 3/8 mi?\nCevaplar: 3/5 · 3/4'};
+  if(t.includes('test kitabından bir sayfa')){const m=t.match(/Son test no: (\d+)/),n=(m?+m[1]:0)+1;return {tests:[{no:n,konu:'Kesirlerle toplama',questions:[[1,4,7],[2,3,9],[3,5,11],[4,1,8]].map((x,i)=>{const k=kq(x[0],x[1],x[2]);return {n:i+1,q:k.q,options:k.opts,hasFigure:false}})}]}}
+  if(t.includes('cevap anahtarı')){const m=t.match(/Soru sayıları: (\{[^}]*\})/);const o={};try{const ss=JSON.parse(m[1].replace(/\\"/g,'"'));for(const k in ss)o[k]='A'.repeat(ss[k])}catch(e){}return {tests:o}}
+  if(t.includes('duyurusundaki'))return {items:[{type:'sinav',ders:'Türkçe',title:'1. dönem 2. yazılı',konu:'sözcükte anlam, paragrafta ana fikir',date:addDays(today(),9)},{type:'sinav',ders:'Matematik',title:'Kesirler quiz',konu:'kesirlerle toplama',date:addDays(today(),5)},{type:'odev',ders:'İngilizce',title:'Unit 5 kelime kartları',konu:'',date:addDays(today(),4)}]};
+  return {ok:true}}
+const readImg=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+
+/* ---------- student: book tests ---------- */
+let bt=null;
+function renderBookTests(){
+  if(bt){$('bookTests').innerHTML='';renderBT();return}
+  $('btArea').innerHTML='';
+  const L=allTests().filter(x=>ready(x.t));
+  if(!L.length){$('bookTests').innerHTML='<div class="card"><b>Henüz çözülecek kitap testi yok.</b><p class="mut">Velin kitap sayfalarını yükleyince testler burada çıkacak.</p></div>';return}
+  const byB={};L.forEach(x=>(byB[x.b.id]=byB[x.b.id]||{b:x.b,ts:[]}).ts.push(x.t));
+  $('bookTests').innerHTML=Object.values(byB).map(({b,ts})=>`<h2>${esc(b.ad)}</h2>`+ts.sort((a,c)=>a.no-c.no).map(t=>`<div class="card tcard" style="border-color:${col(b.ders)}66"><div class="cover" style="background:${col(b.ders)}">Test ${t.no}</div><div><b>${esc(t.konu||'Test '+t.no)}</b><div class="mut">${t.qs.length} soru${R(t)?` · son sonuç ${R(t).ok}/${t.qs.length}`:''}</div></div><button data-bt="${b.id}|${t.id}" style="background:${R(t)?'var(--mut)':col(b.ders)}">${R(t)?'Tekrar':'Çöz'}</button></div>`).join('')).join('');
+  $('bookTests').querySelectorAll('[data-bt]').forEach(x=>x.onclick=()=>{const[a,c]=x.dataset.bt.split('|');openBT(a,c)});
+}
+function openBT(bid,tid){const {b,t}=findTest(bid,tid);if(!t)return;bt={bid,tid,pick:{},fin:false,start:Date.now(),retake:!!R(t)};$('bookTests').innerHTML='';renderBT();scrollTo(0,0)}
+function renderBT(){
+  const {b,t}=findTest(bt.bid,bt.tid);if(!t){bt=null;return renderBookTests()}
+  let h=`<div class="row" style="margin-top:16px"><button class="sec" id="btBack">← Testler</button></div><div class="card tcard" style="border-color:${col(b.ders)}"><div class="cover" style="background:${col(b.ders)}">Test ${t.no}</div><div><b>${esc(t.konu)}</b><div class="mut">${esc(b.ad)} · her doğru +${P.kitapDogru} XP, hatasız +${P.kitapTam} XP${bt.retake?' · tekrar çözüm yarım XP':''}</div></div><span></span></div>`;
+  if(bt.fin){const ok=bt.ok;h+=`<div class="card" style="text-align:center"><div class="score">${ok} / ${t.qs.length}</div><p>${ok===t.qs.length?'Flawless! 💯':ok/t.qs.length>=.7?'Çok iyi! 💪':'Yanlışlar tekrar defterine eklendi 🌱'}</p><button id="btDone">Tamam</button></div>`}
+  h+=t.qs.map((q,i)=>{const ai=LET.indexOf(q.ans);return `<div class="card q"><div class="qt">${q.n}. ${esc(q.q)}</div>${q.img?`<button class="sec" data-img="${q.img}" style="margin-bottom:6px">📷 Kitap sayfasını göster</button>`:''}${q.opts.map((o,j)=>{let c='opt';if(bt.pick[i]===j)c+=' sel';if(bt.fin){if(j===ai)c+=' right';else if(bt.pick[i]===j)c+=' wrong'}return `<button class="${c}" data-q="${i}" data-o="${j}" ${bt.fin?'disabled':''}>${LET[j]}) ${esc(o)}</button>`}).join('')}</div>`}).join('');
+  if(!bt.fin)h+=`<button class="acc" id="btFin" style="width:100%;margin-bottom:10px">Kontrol et</button>`;
+  $('btArea').innerHTML=h;
+  $('btBack').onclick=()=>{bt=null;renderBookTests()};
+  $('btArea').querySelectorAll('[data-img]').forEach(x=>x.onclick=()=>showImg(x.dataset.img));
+  $('btArea').querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{bt.pick[x.dataset.q]=+x.dataset.o;renderBT()});
+  const f=$('btFin');if(f)f.onclick=()=>gradeBT(b,t);
+  const d=$('btDone');if(d)d.onclick=()=>{bt=null;renderBookTests();scrollTo(0,0)};
+}
+function gradeBT(b,t){
+  const blank=t.qs.filter((q,i)=>bt.pick[i]===undefined).length;
+  if(blank&&!bt.warned){bt.warned=true;toast(`${blank} soru boş. Yine de kontrol için tekrar bas.`);return}
+  const d=today();let ok=0;
+  t.qs.forEach((q,i)=>{const ai=LET.indexOf(q.ans);if(bt.pick[i]===ai)ok++;else if(!S.wrongs.some(w=>w.qref===t.id+':'+q.n&&w.stage<3))S.wrongs.push({id:uid(),qref:t.id+':'+q.n,src:`${b.ad} · Test ${t.no} · Soru ${q.n}`,img:q.img||'',ders:b.ders,konu:t.konu,q:q.q,options:q.opts,answer:ai,explanation:'',stage:0,due:addDays(d,1)})});
+  const first=!R(t);S.res[t.id]={ok,date:d};bt.fin=true;bt.ok=ok;S.stats.tests++;track(b.ders,ok,t.qs.length);if(ok===t.qs.length)S.stats.perfect=true;
+  const mins=Math.min(60,Math.max(1,Math.round((Date.now()-bt.start)/60000)));S.log[d]=(S.log[d]||0)+mins;save();
+  award(Math.round(ok*P.kitapDogru*(first?1:.5))+(ok===t.qs.length?P.kitapTam:0),`${b.ders} Test ${t.no}: ${ok}/${t.qs.length}`);
+  const {tasks}=buildPlan(d),pt=tasks.find(x=>x.test===t.id)||(curTask&&curTask.test===t.id?curTask:null);if(pt)markDone(pt.id,0);if(curTask&&curTask.test===t.id)curTask=null;
+  renderBT();render();
+}
+
+/* ---------- student: AI test ---------- */
+let cur=null;
+$('tGen').onclick=async()=>{
+  const ders=$('tDers').value,konu=$('tKonu').value.trim(),n=+$('tN').value,lvl=$('tLvl').value;
+  if(!konu){toast('Konu yaz');return}
+  $('tGen').disabled=true;$('tMsg').textContent='Sorular hazırlanıyor…';
+  try{const r=await llm([{role:'system',content:SYS},{role:'user',content:`${ders} dersi, "${konu}" konusu için 5. sınıf düzeyinde, ${lvl} zorlukta ${n} adet çoktan seçmeli soru hazırla. Her soruda 4 seçenek, tek doğru cevap. Yeni nesil sorulardan da ekle. JSON: {"questions":[{"q":"soru","options":["","","",""],"answer":0,"explanation":"kısa açıklama"}]} (answer 0-3; seçeneklerin başına harf koyma)`}]);
+    cur={ders,konu,qs:(r.questions||[]).filter(q=>q.options?.length===4),pick:{},fin:false};renderTest();$('tMsg').textContent=''}
+  catch(e){$('tMsg').textContent=e.message}
+  $('tGen').disabled=false};
+function renderTest(){
+  if(!cur){$('testArea').innerHTML='';return}
+  let h=cur.qs.map((q,i)=>`<div class="card q"><div class="qt">${i+1}. ${esc(q.q)}</div>${q.options.map((o,j)=>{let c='opt';if(cur.pick[i]===j)c+=' sel';if(cur.fin){if(j===q.answer)c+=' right';else if(cur.pick[i]===j)c+=' wrong'}return `<button class="${c}" data-q="${i}" data-o="${j}" ${cur.fin?'disabled':''}>${LET[j]}) ${esc(o)}</button>`}).join('')}${cur.fin?`<div class="exp">💡 ${esc(q.explanation)}</div>`:''}</div>`).join('');
+  if(!cur.fin)h+=`<button class="acc" id="tFin" style="width:100%">Testi bitir</button>`;
+  else{const ok=cur.qs.filter((q,i)=>cur.pick[i]===q.answer).length;h=`<div class="card" style="text-align:center"><div class="score">${ok} / ${cur.qs.length}</div></div>`+h}
+  $('testArea').innerHTML=h;
+  $('testArea').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{cur.pick[b.dataset.q]=+b.dataset.o;renderTest()});
+  const f=$('tFin');if(f)f.onclick=finishTest}
+function finishTest(){
+  const miss=cur.qs.filter((q,i)=>cur.pick[i]===undefined).length;
+  if(miss&&!cur.warned){cur.warned=true;toast(`${miss} soru boş. Yine de bitirmek için tekrar bas.`);return}
+  cur.fin=true;const d=today();
+  cur.qs.forEach((q,i)=>{if(cur.pick[i]!==q.answer)S.wrongs.push({id:uid(),ders:cur.ders,konu:cur.konu,q:q.q,options:q.options,answer:q.answer,explanation:q.explanation,stage:0,due:addDays(d,1)})});
+  const ok=cur.qs.filter((q,i)=>cur.pick[i]===q.answer).length;
+  S.log[d]=(S.log[d]||0)+Math.max(5,cur.qs.length*1.5|0);S.stats.tests++;track(cur.ders,ok,cur.qs.length);if(ok===cur.qs.length)S.stats.perfect=true;
+  save();renderTest();award(ok*P.testDogru+(ok===cur.qs.length?P.testTam:0),`Test: ${ok}/${cur.qs.length}`);finishCurTask();render()}
+
+/* ---------- review ---------- */
+let rv=null;const GAP=[1,3,7];
+function startReview(){const d=today();rv={list:S.wrongs.filter(w=>w.stage<3&&w.due<=d).map(w=>w.id),i:0,pick:null,ok:0};renderReview()}
+$('revStart').onclick=startReview;
+function renderReview(){
+  if(!rv)return;
+  if(rv.i>=rv.list.length){$('revArea').innerHTML=rv.list.length?`<div class="card" style="text-align:center"><div class="score">${rv.ok}/${rv.list.length}</div><b>Tekrar bitti!</b></div>`:'<div class="card">Bugün tekrar edilecek soru yok. 👏</div>';
+    if(rv.list.length&&!rv.closed){rv.closed=true;markDone('rev-'+today(),Math.min(20,5+rv.list.length*2))}render();return}
+  const w=S.wrongs.find(x=>x.id===rv.list[rv.i]),a=rv.pick!==null;
+  $('revArea').innerHTML=`<div class="card q" style="border-color:${col(w.ders)}"><div class="mut">${rv.i+1}/${rv.list.length} · ${esc(w.ders)}${w.konu?' · '+esc(w.konu):''}${w.src?' · '+esc(w.src):''}</div><div class="qt">${esc(w.q)}</div>${w.img?`<button class="sec" data-img="${w.img}" style="margin-bottom:6px">📷 Kitap sayfası</button>`:''}${(w.options||[]).map((o,j)=>{let c='opt';if(a){if(j===w.answer)c+=' right';else if(rv.pick===j)c+=' wrong'}return `<button class="${c}" data-o="${j}" ${a?'disabled':''}>${LET[j]}) ${esc(o)}</button>`}).join('')}${a&&w.explanation?`<div class="exp">💡 ${esc(w.explanation)}</div>`:''}${a?`<button id="rvNext" style="margin-top:10px">Sonraki</button>`:''}</div>`;
+  $('revArea').querySelectorAll('[data-img]').forEach(x=>x.onclick=()=>showImg(x.dataset.img));
+  $('revArea').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{rv.pick=+b.dataset.o;
+    if(rv.pick===w.answer){w.stage++;rv.ok++;S.stats.rev++;w.due=addDays(today(),GAP[Math.min(w.stage,2)]);save();award(P.tekrar,w.stage>=3?'Bir soruyu tamamen öğrendin!':'Tekrar doğru')}else{w.stage=0;w.due=addDays(today(),1);save()}renderReview()});
+  const n=$('rvNext');if(n)n.onclick=()=>{rv.i++;rv.pick=null;renderReview()};
+}
+
+/* ---------- summary ---------- */
+$('oGen').onclick=async()=>{
+  const ders=$('oDers').value,konu=$('oKonu').value.trim();if(!konu){toast('Konu yaz');return}
+  $('oGen').disabled=true;$('oMsg').textContent='Özet hazırlanıyor…';
+  try{const r=await llm([{role:'system',content:SYS},{role:'user',content:`${ders} dersi "${konu}" konusu için 5. sınıf öğrencisine çalışma özeti hazırla. JSON: {"ozet":"metin"}. Düz metin (markdown yok), bölümler: "ANA FİKİR", "BİLMEN GEREKENLER" (• ile maddeler), "ÖRNEK", "DİKKAT!", "KENDİNİ DENE" (3 soru, cevaplar en sonda).`}]);
+    const s={id:uid(),ders,konu,text:r.ozet||'',date:today()};S.summaries.unshift(s);save();
+    $('sumArea').innerHTML=`<div class="card" style="border-color:${col(ders)}"><b>${esc(ders)} · ${esc(konu)}</b><div class="sum" style="margin-top:10px">${esc(s.text)}</div><div class="row" style="margin-top:12px"><button class="grn" id="oRead">Okudum, anladım ✓ +${P.ozet} XP</button></div></div>`;
+    $('oRead').onclick=()=>{$('oRead').disabled=true;award(P.ozet,'Konu özeti çalışıldı');finishCurTask();render()};
+    $('oMsg').textContent='';render()}catch(e){$('oMsg').textContent=e.message}
+  $('oGen').disabled=false};
+
+/* ================= VELİ ================= */
+function renderVeli(){
+  const day=today();
+  /* approvals */
+  const sc=S.items.filter(i=>i.pending!=null),rq=S.screen.filter(r=>r.status==='bekliyor');
+  $('approvals').innerHTML=(sc.map(i=>`<div class="card prompt"><b>📝 ${esc(i.ders)} sınav notu: ${i.pending}</b><div class="mut">${esc(i.title)} · onaylarsan +${examPts(i.pending)} XP${i.pending===100?' (100 ekstrası dahil)':''}</div><div class="row" style="margin-top:8px"><button class="grn" data-as="${i.id}">Onayla</button><input type="number" min="0" max="100" style="width:100px" id="fx-${i.id}" placeholder="Düzelt"><button class="sec" data-fx="${i.id}">Düzeltip onayla</button></div></div>`).join('')
+    +rq.map(r=>`<div class="card prompt"><b>${esc(r.ic)} ${esc(r.name)}${r.mins?` · ${r.mins} dk`:''}</b><div class="mut">${r.cost} coin harcadı · ${esc(r.date)}</div><div class="row" style="margin-top:8px"><button class="grn" data-ar="${r.id}">Onayla${r.mins?' ve süreyi başlat':''}</button><button class="red" data-rr="${r.id}">Reddet (coin iade)</button></div></div>`).join(''))||'<p class="mut">Onay bekleyen bir şey yok.</p>';
+  $('approvals').querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>approveScore(b.dataset.as));
+  $('approvals').querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const v=+$('fx-'+b.dataset.fx).value;if(!(v>=0&&v<=100)){toast('0-100');return}S.items.find(i=>i.id===b.dataset.fx).pending=Math.round(v);approveScore(b.dataset.fx)});
+  $('approvals').querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{const r=S.screen.find(x=>x.id===b.dataset.ar);r.status=r.mins?'aktif':'tamam';r.start=Date.now();r.end=r.start+r.mins*60000;S.notices.push(`${r.ic} ${r.name} onaylandı!${r.mins?` ${r.mins} dakikan başladı.`:''}`);save();toast('Onaylandı');render()});
+  $('approvals').querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>{const r=S.screen.find(x=>x.id===b.dataset.rr);r.status='red';S.pts.spent-=r.cost;S.pts.hist.unshift({d:today(),n:r.cost,why:'İade: '+r.name});S.notices.push(`${r.name} isteği bu sefer onaylanmadı, ${r.cost} coin iade edildi.`);save();render()});
+  /* stats */
+  const days=Array.from({length:7},(_,i)=>addDays(day,i-6)),mins=days.map(d=>S.log[d]||0),tot=mins.reduce((a,b)=>a+b,0),mx=Math.max(S.profile.minutes,...mins);
+  const act=S.screen.filter(r=>r.status==='aktif'&&r.end>Date.now());
+  $('vStats').innerHTML=[[tot+' dk','7 günde çalışma'],[streak()+' gün','seri'],[`Lv ${lvOf(S.pts.total)+1} ${LV[lvOf(S.pts.total)][2]}`,`${S.pts.total} XP · ${coins()} 🪙`],[screenUsed(day)+'/'+S.veli.maxEkran+' dk','bugün ödül ekran süresi']].map(x=>`<div class="vs"><b>${esc(x[0])}</b><span class="mut">${esc(x[1])}</span></div>`).join('')+act.map(r=>`<div class="vs" style="background:var(--v);color:#fff;border:0"><b class="cd" data-end="${r.end}"></b><span>${esc(r.ic)} ${esc(r.name)} aktif</span></div>`).join('');
+  $('vDays').innerHTML=days.map((d,i)=>`<div class="hb"><span>${esc(parse(d).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric'}))}</span><div class="bar"><i style="width:${Math.round(mins[i]/mx*100)}%;background:${mins[i]>=S.profile.minutes?'var(--g)':'var(--b)'}"></i></div><b>${mins[i]}</b></div>`).join('');
+  const ders=DERSLER.filter(d=>S.stats.all[d]);
+  $('vDers').innerHTML=ders.length?ders.map(d=>{const p=Math.round(S.stats.ok[d]/S.stats.all[d]*100);return `<div class="hb"><span>${esc(d)}</span><div class="bar"><i style="width:${p}%;background:${col(d)}"></i></div><b>%${p}</b></div>`}).join(''):'<p class="mut">Henüz test çözülmedi.</p>';
+  const warn=[];
+  for(const it of S.items.filter(i=>i.type==='sinav'&&i.date>day&&diff(day,i.date)<=14)){const m=matchTests(it).length;if(!m)warn.push(`${it.ders} sınavı (${trDate(it.date)}) için eşleşen kitap testi yok${it.konu?'':' (konu girilmemiş)'}.`)}
+  allTests().filter(x=>x.t.qs.length&&!ready(x.t)).forEach(x=>warn.push(`${x.b.ad} Test ${x.t.no}: cevap anahtarı eksik.`));
+  const wk=S.wrongs.filter(w=>w.stage<3);const byK={};wk.forEach(w=>{const k=w.ders+(w.konu?' · '+w.konu:'');byK[k]=(byK[k]||0)+1});Object.entries(byK).filter(e=>e[1]>=3).forEach(e=>warn.push(`${e[0]}: ${e[1]} açık yanlış var, zorlandığı konu olabilir.`));
+  $('vWarn').innerHTML=warn.length?warn.map(w=>`<div style="padding:4px 0">• ${esc(w)}</div>`).join(''):'<p class="mut">Her şey yolunda görünüyor.</p>';
+  tickCd();
+  /* books, calendar, rewards, settings */
+  renderVBooks();renderVItems();
+  $('capMin').value=S.veli.maxEkran;
+  $('vRewards').innerHTML=S.rewards.map(r=>`<div class="card rw"><b>${esc(r.ic)} ${esc(r.name)}</b><div class="row"><span class="pill">${r.mins?r.mins+' dk':'ekran dışı'}${r.dev?' · '+esc(r.dev):''}</span><input type="number" min="10" step="10" value="${r.cost}" style="width:100px" data-cost="${r.id}" aria-label="Fiyat"><span class="mut">🪙</span><button class="sec" data-rdel="${r.id}">Sil</button></div></div>`).join('');
+  $('vRewards').querySelectorAll('[data-cost]').forEach(i=>i.onchange=()=>{S.rewards.find(r=>r.id===i.dataset.cost).cost=Math.max(10,+i.value||10);save()});
+  $('vRewards').querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{S.rewards=S.rewards.filter(r=>r.id!==b.dataset.rdel);save();render()});
+  const p=S.profile;$('pName').value=p.name||'';$('pMin').value=p.minutes||50;$('pKey').value=p.apiKey||'';$('pModel').value=p.model||'';$('pCid').value=p.clientId||'';$('pPin').value=S.veli.pin||'';
+}
+function approveScore(id){const i=S.items.find(x=>x.id===id),s=i.pending;i.score=s;delete i.pending;save();award(examPts(s),s===100?`${i.ders} sınavından 100! 🥇`:`${i.ders} sınav notu: ${s}`);toast('Not onaylandı, XP Çınar\'a gitti');render()}
+
+/* ---------- veli: books ---------- */
+let vBook=null;
+function renderVBooks(){
+  if(vBook){$('vkMain').classList.add('hide');renderVBook();return}
+  $('vkMain').classList.remove('hide');$('vkDetail').innerHTML='';
+  $('vBookList').innerHTML=S.books.length?S.books.map(b=>{const r=b.tests.filter(ready).length,s=b.tests.filter(t=>R(t)).length;return `<div class="card tcard"><div class="cover" style="background:${col(b.ders)}">${esc(b.ders.split(' ')[0])}</div><div><b>${esc(b.ad)}</b><div class="mut">${esc(b.yay||'')} · ${b.tests.length} test yüklendi · ${r} hazır · ${s} çözüldü</div></div><button data-vb="${b.id}">Aç</button></div>`}).join(''):'<p class="mut">Henüz kitap yok.</p>';
+  $('vBookList').querySelectorAll('[data-vb]').forEach(x=>x.onclick=()=>{vBook=x.dataset.vb;renderVBooks();scrollTo(0,0)});
+}
+function renderVBook(){
+  const b=S.books.find(x=>x.id===vBook);if(!b){vBook=null;return renderVBooks()}
+  const ts=[...b.tests].sort((a,c)=>a.no-c.no);
+  $('vkDetail').innerHTML=`<div class="row" style="margin-top:16px"><button class="sec" id="vbBack">← Kitaplar</button></div>
+  <div class="card tcard"><div class="cover" style="background:${col(b.ders)}">${esc(b.ders.split(' ')[0])}</div><div><h2 style="margin:0">${esc(b.ad)}</h2><div class="mut">${esc(b.yay||'')} · ${b.sik} şık</div></div><span></span></div>
+  <h2>1. Test sayfalarını yükle</h2>
+  <div class="card"><p class="mut">Her sayfayı düz ve aydınlık çek. Birden çok fotoğraf seçebilirsin. Şekilli sorularda Çınar sayfanın kendisini de görebilecek.</p>
+    <input id="pgImg" type="file" accept="image/*" multiple><div class="row" style="margin-top:10px"><button id="pgRead" class="acc">Sayfaları oku</button><span class="mut" id="pgMsg"></span></div></div>
+  <h2>2. Cevap anahtarı</h2>
+  <div class="card"><p class="mut">Kitabın arkasındaki cevap anahtarı sayfasının fotoğrafı. Henüz yüklenmemiş testlerin anahtarı da saklanır.</p>
+    <input id="kyImg" type="file" accept="image/*" multiple><div class="row" style="margin-top:10px"><button id="kyRead" class="acc">Anahtarı oku</button><span class="mut" id="kyMsg"></span></div></div>
+  <h2>Testler</h2>
+  <div class="card">${ts.length?ts.map(t=>`<div class="tl"><div class="tno" style="background:${ready(t)?col(b.ders):'var(--mut)'}">${t.no}</div><div><b>${esc(t.konu||'Konu yok')}</b><div class="mut">${t.qs.length} soru · ${ready(t)?'anahtar ✓':t.qs.length?'<b style="color:var(--bad)">anahtar eksik</b>':'sorular yüklenmedi'}${R(t)?` · çözdü ${R(t).ok}/${t.qs.length}`:''}</div></div><button class="sec" data-te="${t.id}">Düzenle</button></div>${editT===t.id?tEdit(b,t):''}`).join(''):'<p class="mut">Henüz test yok. Sayfa fotoğrafı yükle.</p>'}</div>
+  <div class="row"><button class="sec" id="bDel" style="color:var(--bad)">Kitabı sil</button></div>`;
+  $('vbBack').onclick=()=>{vBook=null;renderVBooks()};
+  $('vkDetail').querySelectorAll('[data-te]').forEach(x=>x.onclick=()=>{editT=editT===x.dataset.te?null:x.dataset.te;renderVBook()});
+  $('pgRead').onclick=()=>readPages(b);$('kyRead').onclick=()=>readKeys(b);
+  $('bDel').onclick=()=>{if($('bDel').dataset.c!=='1'){$('bDel').dataset.c='1';$('bDel').textContent='Silinsin mi? Tekrar bas';return}S.books=S.books.filter(x=>x.id!==b.id);vBook=null;save();renderVBooks()};
+  const t=b.tests.find(x=>x.id===editT);
+  if(t){$('teSave').onclick=()=>{t.konu=$('teKonu').value.trim();t.no=Math.max(1,+$('teNo').value||t.no);const k=$('teKey').value.toUpperCase().replace(/[^A-E]/g,'');if(k){t.key=k;applyKey(t)}save();editT=null;toast('Kaydedildi');renderVBook()};
+    $('teDel').onclick=()=>{b.tests=b.tests.filter(x=>x.id!==t.id);save();editT=null;renderVBook()};
+    $('vkDetail').querySelectorAll('[data-img]').forEach(x=>x.onclick=()=>showImg(x.dataset.img))}
+}
+let editT=null;
+function tEdit(b,t){return `<div class="card" style="background:var(--bg)"><div class="grid"><div><label for="teNo">Test no</label><input id="teNo" type="number" value="${t.no}"></div><div><label for="teKonu">Konu</label><input id="teKonu" value="${esc(t.konu)}"></div></div>
+  <label for="teKey">Cevap anahtarı (${t.qs.length} harf)</label><input id="teKey" autocapitalize="characters" value="${esc(t.qs.map(q=>q.ans||'?').join(''))}">
+  <div class="thumbs" style="margin-top:10px">${[...new Set(t.qs.map(q=>q.img).filter(Boolean))].map(i=>`<button class="sec" data-img="${i}">📷 Sayfa</button>`).join('')}</div>
+  ${t.qs.map(q=>`<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:15px"><b>${q.n}.</b> ${esc(q.q)} <span class="mut">${q.opts.map((o,j)=>LET[j]+') '+esc(o)).join('  ')}</span> ${q.ans?`<b style="color:var(--g)">✓${q.ans}</b>`:''}</div>`).join('')}
+  <div class="row" style="margin-top:10px"><button id="teSave">Kaydet</button><button class="sec" id="teDel" style="color:var(--bad)">Testi sil</button></div></div>`}
+function applyKey(t){if(!t.key)return;t.qs.forEach(q=>{const a=t.key[q.n-1];if(a&&a!=='?')q.ans=a})}
+async function readPages(b){
+  const fs=[...$('pgImg').files];if(!fs.length){toast('Fotoğraf seç');return}
+  $('pgRead').disabled=true;let added=0,qn=0;
+  for(let i=0;i<fs.length;i++){
+    $('pgMsg').textContent=`Sayfa ${i+1}/${fs.length} okunuyor…`;
+    try{
+      const data=await compress(fs[i]),imgId='img-'+uid();await idb.put(imgId,data);cloudPut(imgId,data);
+      const last=Math.max(0,...b.tests.map(t=>t.no));
+      const r=await llm([{role:'system',content:'Sen test kitabı sayfalarını dijitale aktaran dikkatli bir asistansın. Yalnızca JSON döndür.'},{role:'user',content:[{type:'text',text:`Bu görsel 5. sınıf ${b.ders} test kitabından bir sayfa. Son test no: ${last}. Sayfadaki test numarasını, konusunu (başlıkta yazmıyorsa sorulardan çıkar, kısa yaz) ve tüm soruları çıkar. Soru ve seçenek metinlerini aynen yaz. Şekil, tablo veya grafik içeren soruda şekli soru metninin sonunda köşeli parantez içinde kısaca tarif et ve hasFigure true yap. Seçeneklerin başındaki A) B) harflerini yazma. Her soruda ${b.sik} seçenek olmalı. Sayfa önceki testin devamıysa no olarak ${last||1} kullan. JSON: {"tests":[{"no":3,"konu":"Kesirler","questions":[{"n":1,"q":"...","options":["..."],"hasFigure":false}]}]}`},{type:'image_url',image_url:{url:data}}]}]);
+      for(const x of r.tests||[]){
+        const no=+x.no||last||1;let t=b.tests.find(y=>y.no===no);
+        if(!t){t={id:uid(),no,konu:x.konu||'',qs:[],res:null};b.tests.push(t);added++}
+        if(!t.konu&&x.konu)t.konu=x.konu;
+        for(const q of x.questions||[]){if(!q.q||!Array.isArray(q.options))continue;const n=+q.n||t.qs.length+1;const nq={n,q:String(q.q),opts:q.options.slice(0,b.sik).map(String),img:imgId,ans:''};const k=t.qs.findIndex(z=>z.n===n);if(k>=0){nq.ans=t.qs[k].ans;t.qs[k]=nq}else t.qs.push(nq);qn++}
+        t.qs.sort((a,c)=>a.n-c.n);applyKey(t);
+      }
+      save();
+    }catch(e){toast(`Sayfa ${i+1}: ${e.message}`)}
+  }
+  $('pgRead').disabled=false;$('pgImg').value='';editT=null;renderVBook();$('pgMsg').textContent=`${qn} soru okundu, ${added} yeni test. Birkaçını Düzenle'den kontrol et.`;
+}
+async function readKeys(b){
+  const fs=[...$('kyImg').files];if(!fs.length){toast('Fotoğraf seç');return}
+  $('kyRead').disabled=true;$('kyMsg').textContent='Okunuyor…';let c=0;
+  try{for(const f of fs){
+    const data=await compress(f),ss={};b.tests.forEach(t=>ss[t.no]=t.qs.length);
+    const r=await llm([{role:'system',content:'Sen test kitabı cevap anahtarı okuyucususun. Yalnızca JSON döndür.'},{role:'user',content:[{type:'text',text:`Bu görsel bir test kitabının cevap anahtarı. Şıklar ${LET.slice(0,b.sik)}. Bilinen testlerin soru sayıları: ${JSON.stringify(ss)}. Görseldeki her testin cevaplarını sırayla çıkar. Soru sayıları: ${JSON.stringify(ss)} JSON: {"tests":{"1":"ABCD...","2":"..."}}`},{type:'image_url',image_url:{url:data}}]}]);
+    for(const [n,k] of Object.entries(r.tests||{})){const kk=String(k).toUpperCase().replace(/[^A-E]/g,'');if(!kk)continue;let t=b.tests.find(x=>x.no===+n);if(!t){t={id:uid(),no:+n,konu:'',qs:[],res:null};b.tests.push(t)}t.key=kk;applyKey(t);c++}
+  }save();$('kyMsg').textContent=`${c} testin anahtarı kaydedildi ✓`}catch(e){$('kyMsg').textContent=e.message}
+  $('kyRead').disabled=false;const m=$('kyMsg').textContent;renderVBook();$('kyMsg').textContent=m;
+}
+$('bAdd').onclick=()=>{const ad=$('bAd').value.trim();if(!ad){toast('Kitap adını yaz');return}const b={id:uid(),ad,yay:$('bYay').value.trim(),ders:$('bDers').value,sik:+$('bSik').value,tests:[]};S.books.push(b);save();$('bAd').value='';$('bYay').value='';vBook=b.id;renderVBooks();scrollTo(0,0)};
+
+/* ---------- veli: calendar ---------- */
+function renderVItems(){
+  const day=today(),items=[...S.items].sort((a,b)=>a.date<b.date?-1:1).filter(i=>i.date>=addDays(day,-21));
+  $('itemList').innerHTML=items.length?items.map(i=>{const m=i.type==='sinav'&&i.date>=day?matchTests(i):[];return `<div class="card" style="border-color:${col(i.ders)}66"><div class="row sb"><div><span class="pill" style="background:${col(i.ders)};color:#fff">${i.type==='sinav'?'Sınav':'Ödev'}</span> <b>${esc(i.ders)}</b> · ${esc(i.title)}<div class="mut">${esc(trDate(i.date))} · ${esc(i.source||'')}${i.score!=null?' · Not: '+i.score:''}</div></div><button class="sec" data-del="${i.id}">Sil</button></div>
+  ${i.type==='sinav'?`<label for="kn-${i.id}">Konular</label><div class="row"><input id="kn-${i.id}" value="${esc(i.konu||'')}" style="flex:1"><button class="sec" data-kn="${i.id}">Kaydet</button></div>${i.date>=day?`<div class="mut" style="margin-top:6px">${m.length?'📚 Plana girecek testler: '+m.map(x=>esc(`${x.t.konu} T${x.t.no}`)).join(', '):'Eşleşen kitap testi yok, yapay zekâ testi planlanır.'}</div>`:''}`:''}</div>`}).join(''):'<p class="mut">Henüz kayıt yok.</p>';
+  $('itemList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.items=S.items.filter(i=>i.id!==b.dataset.del);save();render()});
+  $('itemList').querySelectorAll('[data-kn]').forEach(b=>b.onclick=()=>{S.items.find(i=>i.id===b.dataset.kn).konu=$('kn-'+b.dataset.kn).value.trim();save();toast('Konular kaydedildi, plan güncellendi');render()});
+}
+$('iDate').value=addDays(today(),7);
+$('addItem').onclick=()=>{const it={id:uid(),type:$('iType').value,ders:$('iDers').value,title:$('iTitle').value.trim()||($('iType').value==='sinav'?'Sınav':'Ödev'),konu:$('iKonu').value.trim(),date:$('iDate').value,done:false,source:'Elle'};if(!it.date){toast('Tarih seç');return}S.items.push(it);save();$('iTitle').value='';$('iKonu').value='';render();toast('Eklendi')};
+let imp=[];
+const EXTRACT=`Ders adını şu listeden biriyle eşle: ${DERSLER.join(', ')}. Sınavlarda konuları mutlaka yaz. JSON: {"items":[{"type":"sinav|odev","ders":"...","title":"kısa başlık","konu":"konular, virgülle","date":"YYYY-MM-DD"}]}`;
+function showImport(list,src){
+  imp=list.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)).map(x=>({...x,src}));
+  $('impPrev').innerHTML=imp.length?`<h2>Bulunanlar (${imp.length})</h2>`+imp.map((x,i)=>`<label class="card row" style="color:var(--ink);font-size:16px;font-weight:600;margin:8px 0"><input type="checkbox" checked data-i="${i}" style="width:24px;min-height:24px"> <span><b>${x.type==='sinav'?'Sınav':'Ödev'} · ${esc(x.ders)}</b> · ${esc(x.title)}<br><span class="mut">${esc(x.date)}${x.konu?' · '+esc(x.konu):''}</span></span></label>`).join('')+'<button id="impOk" class="grn">Seçilenleri takvime ekle</button>':'<p class="mut">Tarih bulunamadı.</p>';
+  const ok=$('impOk');if(ok)ok.onclick=()=>{$('impPrev').querySelectorAll('input:checked').forEach(c=>{const x=imp[+c.dataset.i];const dup=S.items.find(y=>y.ders===x.ders&&y.date===x.date&&y.type===x.type);if(dup){if(x.konu&&!dup.konu)dup.konu=x.konu;return}S.items.push({id:uid(),type:x.type==='odev'?'odev':'sinav',ders:DERSLER.includes(x.ders)?x.ders:DERSLER[0],title:x.title||'',konu:x.konu||'',date:x.date,done:false,source:x.src})});save();$('impPrev').innerHTML='';render();toast('Takvime eklendi, plan güncellendi')};
+}
+$('impBtn').onclick=async()=>{
+  const txt=$('impText').value.trim(),fs=[...$('impImg').files];
+  if(!txt&&!fs.length){toast('Fotoğraf seç veya metin yapıştır');return}
+  $('impBtn').disabled=true;$('impMsg').textContent='Okunuyor…';
+  try{const content=[{type:'text',text:`Bugünün tarihi ${today()}. Aşağıdaki okul ajandası / Bilfen / okul duyurusundaki sınavları ve ödevleri çıkar. El yazısı olabilir. Yılı yoksa bugünden sonraki en yakın tarihi kullan. ${EXTRACT}`+(txt?'\n\nMETİN:\n'+txt:'')}];
+    for(const f of fs)content.push({type:'image_url',image_url:{url:await compress(f)}});
+    const r=await llm([{role:'system',content:SYS},{role:'user',content}]);
+    showImport(r.items||[],fs.length?'Ajanda':'Duyuru');$('impMsg').textContent='';$('impImg').value='';$('impText').value=''}
+  catch(e){$('impMsg').textContent=e.message}
+  $('impBtn').disabled=false};
+
+/* ---------- Google Classroom ---------- */
+function loadGis(){return new Promise((res,rej)=>{if(window.google?.accounts?.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=()=>rej(new Error('Google girişi yüklenemedi'));document.head.appendChild(s)})}
+async function gget(tok,url){const r=await fetch('https://classroom.googleapis.com/v1/'+url,{headers:{Authorization:'Bearer '+tok}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Classroom hatası '+r.status);return j}
+async function classroomExams(texts){
+  if(!texts.length)return[];
+  const r=await llm([{role:'system',content:SYS},{role:'user',content:`Bugünün tarihi ${today()}. Aşağıda Google Classroom duyuruları ve ödev açıklamaları var. Sadece SINAVLARI (yazılı, quiz, deneme vb.) tarih ve konularıyla çıkar. ${EXTRACT}\n\n${texts.join('\n---\n').slice(0,15000)}`}]);
+  return (r.items||[]).filter(x=>x.type==='sinav');
+}
+$('gcBtn').onclick=async()=>{
+  if(DEMO){$('gcMsg').textContent='Demo: örnek Classroom duyuruları okunuyor…';const r=await mock([{content:'duyurusundaki'}]);showImport(r.items,'Classroom');$('gcMsg').textContent='Demo: örnek veri';return}
+  const cid=S.profile.clientId;if(!cid){toast('Önce Ayarlar\'a Client ID gir');go('ayar');return}
+  $('gcMsg').textContent='Google\'a bağlanılıyor…';
+  try{await loadGis();
+    const tc=google.accounts.oauth2.initTokenClient({client_id:cid,scope:'https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly https://www.googleapis.com/auth/classroom.announcements.readonly',
+      callback:async resp=>{
+        if(resp.error){$('gcMsg').textContent='Giriş başarısız: '+resp.error;return}
+        try{const tok=resp.access_token,cs=(await gget(tok,'courses?studentId=me&courseStates=ACTIVE')).courses||[];let n=0;const texts=[],since=addDays(today(),-30);
+          for(const c of cs){
+            $('gcMsg').textContent=`${c.name} taranıyor…`;
+            const ders=DERSLER.find(d=>c.name.toLocaleLowerCase('tr').includes(d.split(' ')[0].toLocaleLowerCase('tr')))||c.name;
+            const works=(await gget(tok,`courses/${c.id}/courseWork?pageSize=50`)).courseWork||[];
+            let subs={};try{for(const s of (await gget(tok,`courses/${c.id}/courseWork/-/studentSubmissions?userId=me&pageSize=100`)).studentSubmissions||[])subs[s.courseWorkId]=s.state}catch(e){}
+            for(const w of works){
+              if((w.updateTime||'')>=since)texts.push(`[${c.name}] ÖDEV: ${w.title}\n${w.description||''}`);
+              if(!w.dueDate)continue;
+              const date=`${w.dueDate.year}-${pad(w.dueDate.month)}-${pad(w.dueDate.day)}`;if(date<addDays(today(),-7))continue;
+              const id='gc-'+w.id,done=['TURNED_IN','RETURNED'].includes(subs[w.id]),ex=S.items.find(i=>i.id===id);
+              if(ex)Object.assign(ex,{title:w.title,date,done:ex.done||done});else{S.items.push({id,type:'odev',ders,title:w.title,konu:'',date,done,source:'Classroom'});n++}}
+            try{for(const a of (await gget(tok,`courses/${c.id}/announcements?pageSize=30`)).announcements||[])if((a.updateTime||'')>=since)texts.push(`[${c.name}] DUYURU (${(a.updateTime||'').slice(0,10)}): ${a.text||''}`)}catch(e){}
+          }
+          save();$('gcMsg').textContent=`${cs.length} ders, ${n} yeni ödev. Sınav konuları okunuyor…`;
+          const ex=await classroomExams(texts);showImport(ex,'Classroom');$('gcMsg').textContent=`${n} yeni ödev eklendi, ${ex.length} sınav bulundu.`;render();
+        }catch(e){$('gcMsg').textContent=e.message+' (Okul hesabı üçüncü taraf erişimi kapatmış olabilir.)'}}});
+    tc.requestAccessToken()}catch(e){$('gcMsg').textContent=e.message}};
+
+/* ---------- veli: rewards & settings ---------- */
+$('capSave').onclick=()=>{S.veli.maxEkran=Math.max(0,+$('capMin').value||0);save();toast('Kaydedildi')};
+$('rwAdd').onclick=()=>{const n=$('rwName').value.trim();if(!n){toast('Ödül adını yaz');return}const dev=$('rwDev').value;let mn=Math.max(0,+$('rwMin').value||0);if(dev==='iPad'&&mn&&mn<15){mn=15;toast('iPad kilidi en az 15 dk açılabiliyor, 15 yapıldı')}S.rewards.push({id:uid(),ic:$('rwIc').value,name:n,mins:mn,cost:Math.max(10,+$('rwCost').value||10),dev});save();$('rwName').value='';render()};
+$('saveSet').onclick=()=>{Object.assign(S.profile,{name:$('pName').value.trim(),minutes:Math.max(15,+$('pMin').value||50),apiKey:$('pKey').value.trim(),model:$('pModel').value.trim()||'gpt-4.1-mini',clientId:$('pCid').value.trim()});const pn=$('pPin').value.trim();if(/^\d{4,6}$/.test(pn))S.veli.pin=pn;save();render();$('setMsg').textContent='Kaydedildi ✓'};
+$('testKey').onclick=async()=>{$('saveSet').click();$('setMsg').textContent='Deneniyor…';try{const r=await llm([{role:'user',content:'JSON olarak {"ok":true} döndür.'}]);$('setMsg').textContent=r.ok?'Anahtar çalışıyor ✓':'Beklenmedik cevap'}catch(e){$('setMsg').textContent=e.message}};
+$('expBtn').onclick=()=>{if(DEMO){toast('Demo sürümünde yedek indirme kapalı');return}const c=JSON.parse(JSON.stringify(S));c.profile.apiKey='';const b=new Blob([JSON.stringify(c)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`cinar-yedek-${today()}.json`;a.click()};
+$('impFile').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());const k=S.profile.apiKey;for(const x in d)S[x]=d[x];if(!S.profile.apiKey)S.profile.apiKey=k;save();render();toast('Yedek yüklendi')}catch(err){toast('Dosya okunamadı')}};
+
+
+/* ================= SYNC (Supabase) ================= */
+const LIBK=['books','summaries'],LOCALK=['seeded'];
+const ADDK=['total','spent','tests','tasks','rev'],ADDP=['log','ok','all'];
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const isO=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
+function m3(b,l,r,k,p){
+  if(eq(l,r))return clone(l);if(eq(b,l))return clone(r);if(eq(b,r))return clone(l);
+  if(typeof l==='number'&&typeof r==='number'&&(ADDK.includes(k)||ADDP.includes(p)))return r+(l-(typeof b==='number'?b:0));
+  if(Array.isArray(l)&&Array.isArray(r))return mArr(Array.isArray(b)?b:[],l,r);
+  if(isO(l)&&isO(r)){const bo=isO(b)?b:{},o={};for(const x of new Set([...Object.keys(r),...Object.keys(l)])){const iL=x in l,iR=x in r,iB=x in bo;
+    if(iL&&iR)o[x]=m3(bo[x],l[x],r[x],x,k);else if(iL){if(!iB||!eq(bo[x],l[x]))o[x]=clone(l[x])}else{if(!iB||!eq(bo[x],r[x]))o[x]=clone(r[x])}}return o}
+  return clone(l);
+}
+const kf=x=>isO(x)?(x.id!=null?'i:'+x.id:x.n!=null?'n:'+x.n:'j:'+JSON.stringify(x)):'j:'+JSON.stringify(x);
+function mArr(b,l,r){const mb=new Map(b.map(x=>[kf(x),x])),ml=new Map(l.map(x=>[kf(x),x])),out=[],seen=new Set();
+  for(const x of r){const k=kf(x);if(seen.has(k))continue;seen.add(k);if(ml.has(k))out.push(m3(mb.get(k),ml.get(k),x));else if(!(mb.has(k)&&eq(mb.get(k),x)))out.push(clone(x))}
+  for(const x of l){const k=kf(x);if(seen.has(k))continue;seen.add(k);if(!(mb.has(k)&&eq(mb.get(k),x)))out.push(clone(x))}
+  return out}
+function split(){const core={},lib={};for(const k in S){if(LOCALK.includes(k))continue;(LIBK.includes(k)?lib:core)[k]=S[k]}return {core,lib}}
+function applyDoc(d,obj){const keys=d==='lib'?LIBK:Object.keys(obj).filter(k=>!LIBK.includes(k)&&!LOCALK.includes(k));for(const k of keys)if(k in obj)S[k]=clone(obj[k])}
+let sb=null,sbUid=null,syncBusy=false,syncAgain=false,syncT=null,chan=null;
+let SB=(()=>{try{return JSON.parse(localStorage.getItem('cinar_base')||'{}')}catch(e){return {}}})();
+SB.base=SB.base||{};SB.rev=SB.rev||{};
+const saveBase=()=>{try{localStorage.setItem('cinar_base',JSON.stringify(SB))}catch(e){}};
+const syCfg=()=>{try{return JSON.parse(localStorage.getItem('cinar_sync')||'null')}catch(e){return null}};
+const syMsg=m=>{const e=$('syMsg');if(e)e.textContent=m};
+function loadScript(src){return new Promise((res,rej)=>{if(window.supabase)return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Eşitleme kütüphanesi yüklenemedi'));document.head.appendChild(s)})}
+async function sbClient(){const c=syCfg();if(!c||DEMO)return null;if(sb)return sb;await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js');sb=window.supabase.createClient(c.url,c.key);return sb}
+function syncSoon(){if(!sbUid)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),1500)}
+async function syncNow(){
+  if(!sbUid)return;if(syncBusy){syncAgain=true;return}syncBusy=true;
+  try{
+    for(let tries=0;tries<4;tries++){
+      const {data,error}=await sb.from('family_state').select('doc,data,rev');if(error)throw error;
+      const R={};(data||[]).forEach(x=>R[x.doc]=x);
+      const loc=split();let changed=false,conflict=false;
+      for(const d of ['core','lib']){
+        const rem=R[d];
+        if(rem&&rem.rev!==SB.rev[d]){
+          let merged;
+          if(SB.base[d]==null){const fresh=!S.items.length&&!S.books.length&&!S.pts.total;merged=fresh?rem.data:m3({},loc[d],rem.data)}
+          else merged=m3(SB.base[d],loc[d],rem.data);
+          applyDoc(d,merged);SB.base[d]=clone(rem.data);SB.rev[d]=rem.rev;changed=true;
+        }
+      }
+      if(changed){saveLocal();saveBase();render()}
+      const now=split();
+      for(const d of ['core','lib']){
+        if(R[d]&&eq(now[d],SB.base[d]))continue;
+        if(!R[d]){const {error:e}=await sb.from('family_state').insert({doc:d,data:now[d],rev:1});if(e){conflict=true;continue}SB.base[d]=clone(now[d]);SB.rev[d]=1}
+        else{const {data:u,error:e}=await sb.from('family_state').update({data:now[d],rev:SB.rev[d]+1,updated_at:new Date().toISOString()}).eq('doc',d).eq('rev',SB.rev[d]).select('rev');
+          if(e)throw e;if(!u||!u.length){conflict=true;continue}SB.base[d]=clone(now[d]);SB.rev[d]=u[0].rev}
+        saveBase();chan&&chan.send({type:'broadcast',event:'changed',payload:{d}});
+      }
+      if(!conflict)break;
+    }
+    syMsg('✓ Eşitlendi · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
+  }catch(e){syMsg('Eşitleme hatası: '+(e.message||e))}
+  syncBusy=false;if(syncAgain){syncAgain=false;syncNow()}
+}
+async function syncStart(){
+  try{const c=await sbClient();if(!c)return;const {data:{session}}=await c.auth.getSession();
+    if(!session){syMsg('Giriş yapılmadı');return}
+    sbUid=session.user.id;syMsg('Bağlanıyor…');
+    chan=c.channel('fam-'+sbUid).on('broadcast',{event:'changed'},()=>syncNow()).subscribe();
+    await syncNow();
+    setInterval(()=>{if(!document.hidden)syncNow()},30000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+  }catch(e){syMsg(e.message)}
+}
+async function syAuth(up){
+  const url=$('syUrl').value.trim().replace(/\/$/,''),key=$('syKey').value.trim(),em=$('syMail').value.trim(),pw=$('syPass').value;
+  if(!url||!key||!em||!pw){syMsg('Tüm alanları doldur');return}
+  try{localStorage.setItem('cinar_sync',JSON.stringify({url,key,email:em}))}catch(e){}
+  sb=null;window.supabase=window.supabase||undefined;
+  try{const c=await sbClient();const r=up?await c.auth.signUp({email:em,password:pw}):await c.auth.signInWithPassword({email:em,password:pw});
+    if(r.error)throw r.error;if(up&&!r.data.session){syMsg('Hesap oluştu. E-postadaki onay bağlantısına tıkla, sonra Giriş yap.');return}
+    $('syPass').value='';await syncStart()}catch(e){syMsg('Hata: '+e.message)}
+}
+$('syIn').onclick=()=>syAuth(false);$('syUp').onclick=()=>syAuth(true);
+$('syOut').onclick=async()=>{try{if(sb)await sb.auth.signOut()}catch(e){}sbUid=null;SB={base:{},rev:{}};saveBase();syMsg('Çıkış yapıldı, veriler bu cihazda kaldı.')};
+(()=>{const c=syCfg();if(c){$('syUrl').value=c.url||'';$('syKey').value=c.key||'';$('syMail').value=c.email||''}})();
+async function cloudPut(id,dataUrl){try{if(!sbUid)return;const b=await (await fetch(dataUrl)).blob();await sb.storage.from('pages').upload(`${sbUid}/${id}.jpg`,b,{contentType:'image/jpeg',upsert:true})}catch(e){}}
+async function cloudImg(id){try{if(!sbUid)return null;const {data,error}=await sb.storage.from('pages').download(`${sbUid}/${id}.jpg`);if(error||!data)return null;const u=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(data)});idb.put(id,u);return u}catch(e){return null}}
+
+/* ================= NATIVE iPad BRIDGE ================= */
+const NAT=()=>window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cinar;
+const natPost=m=>{try{NAT()&&NAT().postMessage(m)}catch(e){}};
+let natSt=null;
+window.cinarNativeStatus=st=>{natSt=st;const e=$('nativeStatus');if(e)e.textContent=(st.authorized?'✓ Ekran Süresi izni var':'✗ Ekran Süresi izni yok')+` · ${st.locked||0} uygulama/kategori seçili · `+(st.unlockedUntil&&st.unlockedUntil>Date.now()?`açık, ${new Date(st.unlockedUntil).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}'e kadar`:'şu an kilitli')};
+function checkUnlocks(){
+  if(!NAT())return;$('nativeCard').classList.remove('hide');
+  let done={};try{done=JSON.parse(localStorage.getItem('cinar_unlocked')||'{}')}catch(e){}
+  for(const r of S.screen){if(r.status==='aktif'&&r.end>Date.now()&&!done[r.id]&&(S.rewards.find(x=>x.id===r.rid)||{}).dev==='iPad'){natPost({type:'unlock',id:r.id,end:r.end,name:r.name});done[r.id]=1}}
+  try{localStorage.setItem('cinar_unlocked',JSON.stringify(done))}catch(e){}
+}
+$('nAuth').onclick=()=>natPost({type:'authorize'});$('nPick').onclick=()=>natPost({type:'pickApps'});$('nLock').onclick=()=>natPost({type:'lockNow'});
+
+/* ---------- demo seed ---------- */
+if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.profile.apiKey='demo';S.veli.pin='1234';
+  const mk=(n,arr,key)=>{const id='t'+uid();if(n.res)S.res[id]=n.res;return {id,no:n.no,konu:n.konu,qs:arr.map((x,i)=>({n:i+1,q:x[0],opts:x[1],ans:key?key[i]:'',img:''}))}};
+  const K=(a,b,n)=>{const k=kq(a,b,n);return [k.q,k.opts]};
+  const ond=[['0,4 ondalık gösteriminin kesir hâli hangisidir?',['4/10','4/100','40/10','1/4']],['3/10 kesrinin ondalık gösterimi hangisidir?',['0,3','3,0','0,03','30,0']],['Hangisi 0,5\'e eşittir?',['1/2','1/5','5/100','2/5']],['0,7 ile 0,9 arasındaki ondalık gösterim hangisidir?',['0,8','0,6','1,0','0,09']]];
+  const fen=[['Buzun erimesi hangi hâl değişimidir?',['Katıdan sıvıya','Sıvıdan gaza','Gazdan sıvıya','Sıvıdan katıya']],['Hangisi gaz hâlindedir?',['Su buharı','Buz','Tuz','Demir']],['Suyun kaynaması sırasında su ne yapar?',['Isı alır','Isı verir','Donar','Erir']],['Sıvıların belirli bir şekli var mıdır?',['Hayır, kabın şeklini alır','Evet, hep küre şeklindedir','Evet, küp şeklindedir','Sadece donunca']]];
+  S.books=[{id:'b1',ad:'Matematik Soru Bankası',yay:'Örnek Yayınları',ders:'Matematik',sik:4,tests:[
+      mk({no:1,konu:'Doğal sayılar',res:{ok:5,date:addDays(d,-3)}},[['345 sayısının onlar basamağı kaçtır?',['4','3','5','0']],['1000 - 1 kaçtır?',['999','990','1001','909']],['Hangisi tek sayıdır?',['37','24','50','18']],['12 x 10 kaçtır?',['120','1200','22','102']],['Hangisi 5\'in katıdır?',['45','42','33','51']]],'AAAAA'),
+      mk({no:2,konu:'Kesirlerle toplama'},[K(1,2,5),K(2,3,7),K(1,1,4),K(3,2,9),K(2,5,8)],'AAAAA'),
+      mk({no:3,konu:'Kesirlerle toplama'},[K(4,1,6),K(1,3,5),K(2,2,7),K(3,4,10)],'AAAA'),
+      mk({no:4,konu:'Ondalık gösterim'},ond,'AAAA'),
+      mk({no:5,konu:'Kesirlerde karşılaştırma'},[['Hangisi daha büyüktür?',['3/4','3/8','3/5','3/7']],['2/3 ile 2/9\'dan büyük olan?',['2/3','2/9','Eşit','Bilinemez']]],'')]},
+    {id:'b2',ad:'Fen Bilimleri Yaprak Test',yay:'Örnek Yayınları',ders:'Fen Bilimleri',sik:4,tests:[mk({no:1,konu:'Maddenin halleri',res:{ok:4,date:addDays(d,-4)}},fen,'AAAA'),mk({no:2,konu:'Maddenin halleri ve hal değişimi'},fen.slice().reverse(),'AAAA')]}];
+  S.items=[{id:'d1',type:'sinav',ders:'Matematik',title:'1. dönem 2. yazılı',konu:'kesirlerle toplama, ondalık gösterim',date:addDays(d,3),source:'Classroom'},
+    {id:'d2',type:'sinav',ders:'Fen Bilimleri',title:'Ünite değerlendirme',konu:'maddenin halleri',date:addDays(d,5),source:'Ajanda'},
+    {id:'d5',type:'sinav',ders:'Türkçe',title:'1. dönem 1. yazılı',konu:'sözcükte anlam',date:addDays(d,-2),source:'Ajanda'},
+    {id:'d3',type:'odev',ders:'Türkçe',title:'Okuma anlama çalışma kâğıdı',konu:'',date:d,done:false,source:'Classroom'},
+    {id:'d4',type:'odev',ders:'İngilizce',title:'Unit 4 workbook s. 32-33',konu:'',date:addDays(d,2),done:false,source:'Classroom'}];
+  S.wrongs=[{id:'w1',ders:'Matematik',konu:'Doğal sayılar',src:'Matematik Soru Bankası · Test 1 · Soru 3',q:'Hangisi çift sayıdır?',options:['36','27','15','41'],answer:0,explanation:'',stage:1,due:d},
+    {id:'w2',ders:'Fen Bilimleri',konu:'maddenin halleri',q:'Suyun donması hangi hâl değişimidir?',options:['Sıvıdan katıya','Katıdan sıvıya','Gazdan katıya','Sıvıdan gaza'],answer:0,explanation:'Donma, sıvının ısı vererek katı hâle geçmesidir.',stage:0,due:d}];
+  for(let i=1;i<=4;i++)S.log[addDays(d,-i)]=30+i*5;
+  S.pts={total:265,spent:0,hist:[{d:addDays(d,-1),n:30,why:'Günün görevleri tamam! 🎉'},{d:addDays(d,-1),n:16,why:'Fen Bilimleri Test 1: 4/4'},{d:addDays(d,-2),n:15,why:'Bronz kupa: Isınma turu'}]};
+  S.badges={ilk:addDays(d,-4),seri3:addDays(d,-2)};S.stats={tests:3,tasks:9,rev:6,ok:{Matematik:12,'Fen Bilimleri':9},all:{Matematik:15,'Fen Bilimleri':10}};S.bonus={[addDays(d,-1)]:true};save()}
+
+/* ---------- start ---------- */
+if(DEMO)document.querySelectorAll('.demoNote').forEach(e=>e.classList.remove('hide'));
+setMode('ogr');renderBookTests();natPost({type:'status'});
+const isVeliDev=()=>{try{return localStorage.getItem('cinar_role')==='veli'}catch(e){return false}};
+syncStart().finally(()=>{if(!isVeliDev()&&!S.logins[today()]){S.logins[today()]=1;save();setTimeout(()=>award(P.giris,'Günlük giriş, hoş geldin!'),300)}});
+if(!S.profile.apiKey)setTimeout(()=>toast('Veli: Ayarlar\'dan OpenAI anahtarını gir.'),3600);
+}
+</script>
+</body>
+</html>
