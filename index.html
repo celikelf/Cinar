@@ -871,32 +871,46 @@ async function classroomExams(texts){
   const r=await llm([{role:'system',content:SYS},{role:'user',content:`Bugünün tarihi ${today()}. Aşağıda Google Classroom duyuruları ve ödev açıklamaları var. Sadece SINAVLARI (yazılı, quiz, deneme vb.) tarih ve konularıyla çıkar. ${EXTRACT}\n\n${texts.join('\n---\n').slice(0,15000)}`}]);
   return (r.items||[]).filter(x=>x.type==='sinav');
 }
-$('gcBtn').onclick=async()=>{
-  if(DEMO){$('gcMsg').textContent='Demo: örnek Classroom duyuruları okunuyor…';const r=await mock([{content:'duyurusundaki'}]);showImport(r.items,'Classroom');$('gcMsg').textContent='Demo: örnek veri';return}
-  const cid=S.profile.clientId;if(!cid){toast('Önce Ayarlar\'a Client ID gir');go('ayar');return}
-  $('gcMsg').textContent='Google\'a bağlanılıyor…';
-  try{await loadGis();
-    const tc=google.accounts.oauth2.initTokenClient({client_id:cid,scope:'https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly https://www.googleapis.com/auth/classroom.announcements.readonly',
-      callback:async resp=>{
-        if(resp.error){$('gcMsg').textContent='Giriş başarısız: '+resp.error;return}
-        try{const tok=resp.access_token,cs=(await gget(tok,'courses?studentId=me&courseStates=ACTIVE')).courses||[];let n=0;const texts=[],since=addDays(today(),-30);
-          for(const c of cs){
-            $('gcMsg').textContent=`${c.name} taranıyor…`;
-            const ders=DERSLER.find(d=>c.name.toLocaleLowerCase('tr').includes(d.split(' ')[0].toLocaleLowerCase('tr')))||c.name;
-            const works=(await gget(tok,`courses/${c.id}/courseWork?pageSize=50`)).courseWork||[];
-            let subs={};try{for(const s of (await gget(tok,`courses/${c.id}/courseWork/-/studentSubmissions?userId=me&pageSize=100`)).studentSubmissions||[])subs[s.courseWorkId]=s.state}catch(e){}
-            for(const w of works){
-              if((w.updateTime||'')>=since)texts.push(`[${c.name}] ÖDEV: ${w.title}\n${w.description||''}`);
-              if(!w.dueDate)continue;
-              const date=`${w.dueDate.year}-${pad(w.dueDate.month)}-${pad(w.dueDate.day)}`;if(date<addDays(today(),-7))continue;
-              const id='gc-'+w.id,done=['TURNED_IN','RETURNED'].includes(subs[w.id]),ex=S.items.find(i=>i.id===id);
-              if(ex)Object.assign(ex,{title:w.title,date,done:ex.done||done});else{S.items.push({id,type:'odev',ders,title:w.title,konu:'',date,done,source:'Classroom'});n++}}
-            try{for(const a of (await gget(tok,`courses/${c.id}/announcements?pageSize=30`)).announcements||[])if((a.updateTime||'')>=since)texts.push(`[${c.name}] DUYURU (${(a.updateTime||'').slice(0,10)}): ${a.text||''}`)}catch(e){}
-          }
-          save();$('gcMsg').textContent=`${cs.length} ders, ${n} yeni ödev. Sınav konuları okunuyor…`;
-          const ex=await classroomExams(texts);showImport(ex,'Classroom');$('gcMsg').textContent=`${n} yeni ödev eklendi, ${ex.length} sınav bulundu.`;render();
-        }catch(e){$('gcMsg').textContent=e.message+' (Okul hesabı üçüncü taraf erişimi kapatmış olabilir.)'}}});
-    tc.requestAccessToken()}catch(e){$('gcMsg').textContent=e.message}};
+const GC_SCOPES='https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly https://www.googleapis.com/auth/classroom.announcements.readonly';
+const gcRedirect=()=>location.origin+location.pathname;
+$('gcBtn').onclick=()=>{
+  if(DEMO){$('gcMsg').textContent='Demo: örnek Classroom duyuruları okunuyor…';mock([{content:'duyurusundaki'}]).then(r=>{showImport(r.items,'Classroom');$('gcMsg').textContent='Demo: örnek veri'});return}
+  const cid=(S.profile.clientId||'').trim();if(!/\.apps\.googleusercontent\.com$/.test(cid)){toast('Ayarlar\'daki Client ID ...apps.googleusercontent.com ile bitmeli');go('ayar');return}
+  const st=uid();try{localStorage.setItem('cinar_gc',JSON.stringify({st,t:Date.now()}))}catch(e){}
+  const p=new URLSearchParams({client_id:cid,redirect_uri:gcRedirect(),response_type:'token',scope:GC_SCOPES,include_granted_scopes:'true',prompt:'select_account',state:st});
+  $('gcMsg').textContent='Google\'a yönlendiriliyor…';
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+p.toString();
+};
+const GC_ERR={access_denied:'İzin verilmedi ya da hesap test kullanıcısı değil (Audience → Test users).',admin_policy_enforced:'Okul yöneticisi bu uygulamaya izin vermiyor (18 yaş altı engeli). Okuldan onay gerekir.',org_internal:'Uygulama sadece kendi kuruluşuna açık.',redirect_uri_mismatch:'Yönlendirme adresi kayıtlı değil (Clients → Authorized redirect URIs).',invalid_client:'Client ID hatalı.'};
+async function gcScan(tok){
+  try{const cs=(await gget(tok,'courses?studentId=me&courseStates=ACTIVE')).courses||[];let n=0;const texts=[],since=addDays(today(),-30);
+    for(const c of cs){
+      $('gcMsg').textContent=`${c.name} taranıyor…`;
+      const ders=DERSLER.find(d=>c.name.toLocaleLowerCase('tr').includes(d.split(' ')[0].toLocaleLowerCase('tr')))||c.name;
+      const works=(await gget(tok,`courses/${c.id}/courseWork?pageSize=50`)).courseWork||[];
+      let subs={};try{for(const s of (await gget(tok,`courses/${c.id}/courseWork/-/studentSubmissions?userId=me&pageSize=100`)).studentSubmissions||[])subs[s.courseWorkId]=s.state}catch(e){}
+      for(const w of works){
+        if((w.updateTime||'')>=since)texts.push(`[${c.name}] ÖDEV: ${w.title}\n${w.description||''}`);
+        if(!w.dueDate)continue;
+        const date=`${w.dueDate.year}-${pad(w.dueDate.month)}-${pad(w.dueDate.day)}`;if(date<addDays(today(),-7))continue;
+        const id='gc-'+w.id,done=['TURNED_IN','RETURNED'].includes(subs[w.id]),ex=S.items.find(i=>i.id===id);
+        if(ex)Object.assign(ex,{title:w.title,date,done:ex.done||done});else{S.items.push({id,type:'odev',ders,title:w.title,konu:'',date,done,source:'Classroom'});n++}}
+      try{for(const a of (await gget(tok,`courses/${c.id}/announcements?pageSize=30`)).announcements||[])if((a.updateTime||'')>=since)texts.push(`[${c.name}] DUYURU (${(a.updateTime||'').slice(0,10)}): ${a.text||''}`)}catch(e){}
+    }
+    save();$('gcMsg').textContent=`${cs.length} ders, ${n} yeni ödev. Sınav konuları okunuyor…`;
+    render();let ex=[];try{ex=await classroomExams(texts);showImport(ex,'Classroom');$('gcMsg').textContent=`✓ ${cs.length} ders tarandı, ${n} yeni ödev, ${ex.length} sınav bulundu.`}catch(e){$('gcMsg').textContent=`✓ ${cs.length} ders, ${n} yeni ödev eklendi. Sınav konuları okunamadı: ${e.message}`}render();
+  }catch(e){$('gcMsg').textContent='Classroom hatası: '+e.message}
+}
+function gcReturn(){
+  const h=location.hash||'';if(!/access_token=|error=/.test(h))return;
+  const q=new URLSearchParams(h.slice(1));history.replaceState(null,'',location.pathname);
+  let pend=null;try{pend=JSON.parse(localStorage.getItem('cinar_gc')||'null');localStorage.removeItem('cinar_gc')}catch(e){}
+  if(!pend||pend.st!==q.get('state')||Date.now()-pend.t>15*60000)return;
+  mode='veli';setMode('veli');go('vtakvim');
+  const err=q.get('error');
+  if(err){$('gcMsg').textContent=`Google hatası: ${err}. ${GC_ERR[err]||''}`;return}
+  $('gcMsg').textContent='Giriş tamam, Classroom okunuyor…';gcScan(q.get('access_token'));
+}
 
 /* ---------- veli: rewards & settings ---------- */
 $('capSave').onclick=()=>{S.veli.maxEkran=Math.max(0,+$('capMin').value||0);save();toast('Kaydedildi')};
@@ -1033,6 +1047,7 @@ if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.profile.apiKey='demo';S.veli
 /* ---------- start ---------- */
 if(DEMO)document.querySelectorAll('.demoNote').forEach(e=>e.classList.remove('hide'));
 setMode('ogr');renderBookTests();natPost({type:'status'});
+gcReturn();
 const isVeliDev=()=>{try{return localStorage.getItem('cinar_role')==='veli'}catch(e){return false}};
 syncStart().finally(()=>{if(!isVeliDev()&&!S.logins[today()]){S.logins[today()]=1;save();setTimeout(()=>award(P.giris,'Günlük giriş, hoş geldin!'),300)}});
 if(!S.profile.apiKey)setTimeout(()=>toast('Veli: Ayarlar\'dan OpenAI anahtarını gir.'),3600);
