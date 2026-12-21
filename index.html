@@ -15,11 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef5ff,#0d1424);--card:light-dark(#fff,#172238);--ink:light-dark(#152036,#eef3ff);--mut:light-dark(#5b6785,#a3b0cf);--line:light-dark(#dbe6fb,#263452);--g:#12b05a;--b:#2f6bff;--o:#ff7a1a;--y:#ffcc1f;--p:#ff4d7d;--v:#8b5cf6;--ok:#12b05a;--bad:#ff3b4e;--navy:#18234a}
+:root{color-scheme:light dark;--bg:light-dark(#eaf5ec,#0b1a12);--bg2:light-dark(#e1efe4,#0e2017);--card:light-dark(#fff,#172238);--ink:light-dark(#152036,#eef3ff);--mut:light-dark(#5b6785,#a3b0cf);--line:light-dark(#dbe6fb,#263452);--g:#12b05a;--b:#2f6bff;--o:#ff7a1a;--y:#ffcc1f;--p:#ff4d7d;--v:#8b5cf6;--ok:#12b05a;--bad:#ff3b4e;--navy:#18234a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom));overflow-x:clip}
+body{background:repeating-linear-gradient(90deg,var(--bg) 0 70px,var(--bg2) 70px 140px) fixed;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom));overflow-x:clip}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;padding:12px 18px;min-height:44px;background:var(--b);color:#fff;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 button:active{transform:translateY(2px);box-shadow:none}
@@ -46,13 +46,15 @@ h2{font-size:22px;margin:24px 0 10px;font-weight:900}
 <body>
 
 <style>
-header{color:#fff;padding:calc(16px + env(safe-area-inset-top)) 0 20px;position:relative;overflow:hidden;background:var(--g)}
+header{color:#fff;padding:calc(16px + env(safe-area-inset-top)) 0 20px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% -40%,rgba(255,255,255,.35),transparent 60%),repeating-linear-gradient(90deg,#1e9a3f 0 56px,#18873a 56px 112px)}
+header::before{content:"";position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;border:3px solid rgba(255,255,255,.35);border-radius:50%;box-shadow:0 0 0 999px transparent;pointer-events:none}
+header .pitchline{position:absolute;left:50%;top:0;bottom:0;border-left:3px solid rgba(255,255,255,.35);pointer-events:none}
 header.veli{background:var(--navy)}
-header::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:var(--y)}
-header.veli::after{background:var(--b);opacity:.6}
+header.veli::before{display:none}header.veli .pitchline{display:none}
+body.hasbg::before{content:"";position:fixed;inset:0;background:var(--bgimg) center/cover no-repeat;opacity:.22;z-index:-1;pointer-events:none}
 header .wrap{position:relative;z-index:1}
 .lvl{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.2);border-radius:18px;padding:10px 14px;margin-top:12px;cursor:pointer}
-.lvl .em{font-size:40px;line-height:1}
+.lvl .em{line-height:1;flex:none}
 .lvl .bar{background:rgba(255,255,255,.3);margin-top:6px}.lvl .bar i{background:linear-gradient(90deg,var(--y),#fff)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .stat{border-radius:16px;padding:8px 10px;color:#fff}
@@ -61,10 +63,25 @@ header .wrap{position:relative;z-index:1}
 .hbtn{background:rgba(255,255,255,.22);padding:8px 14px;box-shadow:none;font-size:15px}
 @media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<header id="hdr">
+<style>
+.fc{--c1:#ccc;--ct:#222;width:118px;aspect-ratio:.72;position:relative;background:var(--c1);color:var(--ct);clip-path:polygon(12% 0,88% 0,100% 7%,100% 86%,50% 100%,0 86%,0 7%);padding:9px 9px 0;font-weight:900;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));display:flex;flex-direction:column}
+.fc.big{width:min(250px,72vw)}
+.fc .ovr{position:absolute;left:10%;top:8%;line-height:.9;text-align:center;z-index:2}
+.fc .ovr b{display:block;font-size:2.1em}.fc .ovr span{font-size:.8em}
+.fc .ph{position:absolute;right:6%;top:6%;width:62%;aspect-ratio:1;border-radius:50% 50% 8px 8px;overflow:hidden}
+.fc .ph img,.fc .ph svg{width:100%;height:100%;object-fit:cover;display:block}
+.fc .nm{position:absolute;left:0;right:0;top:56%;text-align:center;font-size:1.05em;letter-spacing:.02em;border-top:1px solid currentColor;border-bottom:1px solid currentColor;margin:0 12%;padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc .st{position:absolute;left:12%;right:12%;top:67%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 4px;font-size:.78em;text-align:center}
+.fc .st i{font-style:normal;opacity:.8;font-weight:800;display:block;font-size:.85em}
+.fc .tier{position:absolute;left:0;right:0;bottom:5%;text-align:center;font-size:.62em;letter-spacing:.06em;opacity:.85}
+.fc{font-size:9px}.fc.big{font-size:19px}
+.fc.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;animation:shine 3.5s infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+</style>
+<header id="hdr"><div class="pitchline"></div>
   <div class="wrap">
     <div class="row sb" style="align-items:flex-start">
-      <div><div id="hello" style="font-weight:800"></div><h1 id="htitle">Bugün ne çalışıyoruz?</h1></div>
+      <div><div id="hello" style="font-weight:800"></div><h1 id="htitle">Maç günü! Bugün ne çalışıyoruz?</h1></div>
       <button class="hbtn" id="modeBtn">👤 Veli</button>
     </div>
     <div id="hStu">
@@ -87,10 +104,10 @@ header .wrap{position:relative;z-index:1}
 </header>
 
 <style>
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:center;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav button{background:transparent;color:var(--mut);flex:1;max-width:130px;padding:6px 2px;font-size:12px;border-radius:12px;box-shadow:none;line-height:1.2}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0c1d13;border-top:3px solid #22c55e;display:flex;justify-content:center;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:#9fc2aa;flex:1;max-width:130px;padding:6px 2px;font-size:12px;border-radius:12px;box-shadow:none;line-height:1.2}
 nav button span{display:block;font-size:22px}
-nav button.on{background:var(--b);color:#fff}
+nav button.on{background:#22c55e;color:#04220f}
 nav.veli button.on{background:var(--navy)}
 .task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
 .task .ck{width:36px;height:36px;border-radius:50%;border:3px solid var(--g);background:transparent;padding:0;min-height:0;box-shadow:none;color:#fff;font-size:18px}
@@ -171,8 +188,22 @@ nav.veli button.on{background:var(--navy)}
   <h2>Tüm yanlışlar</h2><div id="wrongList"></div>
 </section>
 
+<style>
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.wd{text-align:center;font-size:12px;font-weight:800;color:var(--mut)}
+.cd{background:var(--bg);color:var(--ink);box-shadow:none;border:2px solid transparent;border-radius:12px;padding:4px;min-height:62px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;font-weight:800}
+.cd .dn{font-size:14px;text-align:left}
+.cd .ev{display:flex;flex-wrap:wrap;gap:2px}
+.cd em{font-style:normal;font-size:10px;line-height:1.35;padding:1px 4px;border-radius:6px;background:var(--dc,#888);color:#fff;white-space:nowrap;overflow:hidden;max-width:100%}
+.cd em.hw{background:color-mix(in srgb,var(--dc,#888) 28%,var(--card));color:var(--ink)}
+.cd.td{border-color:#22c55e}.cd.sl{background:#22c55e;color:#04220f}
+.cdet{margin-top:12px}
+@media(max-width:600px){.cd{min-height:46px;padding:3px}.cd em{font-size:0;width:9px;height:9px;padding:0;border-radius:50%}.cd em.ex{width:12px;height:12px}}
+</style>
 <section id="v-takvim" class="hide">
-  <h2>Sınavlarım ve ödevlerim</h2>
+  <h2>Fikstür: sınavlarım ve ödevlerim</h2>
+  <div id="stuCal"></div>
+  <h2>Liste</h2>
   <div id="stuItems"></div>
 </section>
 
@@ -192,7 +223,7 @@ nav.veli button.on{background:var(--navy)}
 </style>
 <section id="v-puan" class="hide">
   <div class="card" style="text-align:center;margin-top:16px">
-    <div style="font-size:64px" id="pEm"></div>
+    <div id="pEm" style="display:flex;justify-content:center;margin-bottom:8px"></div>
     <div style="font-size:26px;font-weight:900" id="pLv"></div>
     <div class="bar" style="margin:10px auto;max-width:420px"><i id="pBar"></i></div>
     <div class="mut" id="pNext"></div>
@@ -277,7 +308,9 @@ nav.veli button.on{background:var(--navy)}
     <label for="iKonu">Konular (virgülle)</label><input id="iKonu" placeholder="Örn. kesirler, ondalık gösterim">
     <div class="row" style="margin-top:12px"><button id="addItem">Ekle</button></div>
   </div>
-  <h2>Takvim ve eşleşen testler</h2>
+  <h2>Aylık takvim</h2>
+  <div id="vCal"></div>
+  <h2>Sınavlar, ödevler ve eşleşen testler</h2>
   <div id="itemList"></div>
 </section>
 
@@ -322,6 +355,14 @@ nav.veli button.on{background:var(--navy)}
     <label for="pPin">Veli PIN'i (4 hane)</label><input id="pPin" type="password" inputmode="numeric" maxlength="6">
     <div class="row" style="margin-top:14px"><button id="saveSet">Kaydet</button><button class="sec" id="testKey">Anahtarı dene</button><span class="mut" id="setMsg"></span></div>
   </div>
+  <h2>Oyuncu kartı ve tema</h2>
+  <div class="card">
+    <div class="row" style="gap:18px;align-items:center"><div id="avPrev"></div>
+      <div style="flex:1;min-width:200px"><label for="avIn">Çınar'ın kart fotoğrafı</label><input id="avIn" type="file" accept="image/*">
+      <label for="bgIn">Arka plan fotoğrafı (isteğe bağlı)</label><input id="bgIn" type="file" accept="image/*">
+      <div class="row" style="margin-top:10px"><button class="sec" id="avDel">Kart fotoğrafını kaldır</button><button class="sec" id="bgDel">Arka planı kaldır</button></div></div></div>
+    <p class="mut" style="margin-bottom:0">Kartın rengi XP'ye göre Bronz'dan Efsane'ye yükselir; kart üzerindeki puanlar derslerdeki test başarısından gelir.</p>
+  </div>
   <h2>Telefon ↔ iPad eşitleme</h2>
   <div class="card">
     <p class="mut">Supabase hesabındaki proje bilgileri. İki cihazda da aynı aile hesabıyla giriş yap. Veri olan cihazda önce giriş yap.</p>
@@ -362,7 +403,7 @@ nav.veli button.on{background:var(--navy)}
   <div class="row" style="justify-content:center"><button id="tPause">Duraklat</button><button id="tDone" class="acc">Bitirdim</button><button id="tClose" class="sec" style="color:#fff;border-color:rgba(255,255,255,.5)">Vazgeç</button></div>
   <p style="opacity:.9;max-width:420px">20 dakika odak, sonra 5 dakika mola. Her dakika +1 XP</p>
 </div>
-<div id="lvlUp" class="ov hide"><div class="card pop"><div style="font-size:80px" id="luEm"></div><h2 style="margin:6px 0">LEVEL UP!</h2><p id="luTx"></p><button id="luOk" class="gold">Devam!</button></div></div>
+<div id="lvlUp" class="ov hide"><div class="card pop"><div id="luEm" style="display:flex;justify-content:center"></div><h2 style="margin:10px 0 6px">KART YÜKSELTMESİ!</h2><p id="luTx"></p><button id="luOk" class="gold">Devam!</button></div></div>
 <div id="pinOv" class="ov hide"><div class="card pop"><h2 style="margin:0 0 6px" id="pinTitle">Veli girişi</h2><p class="mut" id="pinMsg">PIN'i gir</p><input id="pinIn" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div class="row" style="justify-content:center;margin-top:12px"><button id="pinOk">Giriş</button><button class="sec" id="pinCancel">Vazgeç</button></div></div></div>
 <div id="imgOv" class="ov hide"><img id="imgBig" alt="Kitap sayfası"><button id="imgClose" style="margin-top:12px">Kapat</button></div>
 <div id="toast" class="hide"></div>
@@ -375,7 +416,19 @@ const KEY='cinar_v1';
 const DERSLER=['Türkçe','Matematik','Fen Bilimleri','Sosyal Bilgiler','İngilizce','Din Kültürü'];
 const RENK={'Türkçe':'#ff3b4e','Matematik':'#2f6bff','Fen Bilimleri':'#12b05a','Sosyal Bilgiler':'#ff7a1a','İngilizce':'#8b5cf6','Din Kültürü':'#0fb5ae'};
 const col=d=>RENK[d]||'#5b6785';
-const LV=[[0,'Tahta','🪵'],[100,'Taş','🪨'],[250,'Demir','⛓️'],[450,'Altın','🟨'],[700,'Elmas','💎'],[1000,'Netherite','🔥'],[1400,'Bronz Kupa','🥉'],[1900,'Gümüş Kupa','🥈'],[2500,'Altın Kupa','🥇'],[3300,'Platin Kupa','🏆']];
+const LV=[[0,'Bronz','🥉',55,'linear-gradient(160deg,#eab27a,#9a6230)','#3b2410'],[100,'Gümüş','🥈',62,'linear-gradient(160deg,#f3f6f9,#9aa4ae)','#262d33'],[250,'Altın','🥇',68,'linear-gradient(160deg,#fff0a6,#d4a91c)','#3a2c00'],[450,'Nadir Altın','✨',72,'linear-gradient(160deg,#fff6c2,#e0ae00 55%,#8f6a00)','#241a00'],[700,'Formda','🔥',76,'linear-gradient(160deg,#3a3a3a,#050505)','#f5d76e'],[1000,'Haftanın Takımı','⭐',80,'linear-gradient(160deg,#1a1a1a,#000 60%,#b8901a)','#ffd84d'],[1400,'Kahraman','🦸',84,'linear-gradient(160deg,#7b4dff,#24107a)','#ffffff'],[1900,'İkon','👑',88,'linear-gradient(160deg,#fffdf5,#e4cf9a)','#4d3800'],[2500,'Yılın Takımı','🏆',92,'linear-gradient(160deg,#2850ff,#06185e)','#ffd84d'],[3300,'Efsane','🌟',96,'linear-gradient(160deg,#ff4fa3,#7a3cff 50%,#1fa2ff)','#ffffff']];
+const STATK=[['TÜR','Türkçe'],['MAT','Matematik'],['FEN','Fen Bilimleri'],['SOS','Sosyal Bilgiler'],['İNG','İngilizce'],['DİN','Din Kültürü']];
+let avatarUrl=null,avatarId=null,bgId=null;
+const SIL='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="20" fill="rgba(0,0,0,.28)"/><path d="M12 100c2-24 18-36 38-36s36 12 38 36z" fill="rgba(0,0,0,.28)"/></svg>';
+function ovrOf(t){const i=lvOf(t),l=LV[i],n=LV[i+1];if(!n)return Math.min(99,l[3]+Math.floor((t-l[0])/400));const next=n[3];return l[3]+Math.floor((t-l[0])/(n[0]-l[0])*(next-l[3]))}
+function cardHTML(big,tot){tot=tot==null?S.pts.total:tot;const i=lvOf(tot),l=LV[i],o=ovrOf(tot);
+  const st=STATK.map(([k,d])=>{const a=S.stats.all[d];return `<div><i>${k}</i>${a?Math.round(40+59*S.stats.ok[d]/a):'--'}</div>`}).join('');
+  const nm=esc((S.profile.name||'Çınar').toLocaleUpperCase('tr'));
+  return `<div class="fc ${big?'big':''} ${i>=3?'shine':''}" style="--c1:${l[4]};--ct:${l[5]}"><div class="ovr"><b>${o}</b><span>10</span></div><div class="ph">${avatarUrl?`<img src="${avatarUrl}" alt="">`:SIL}</div><div class="nm">${nm}</div><div class="st">${st}</div><div class="tier">${esc(l[1].toLocaleUpperCase('tr'))}</div></div>`}
+async function loadMedia(){
+  if(S.avatar!==avatarId){avatarId=S.avatar;avatarUrl=S.avatar?(await idb.get(S.avatar)||await cloudImg(S.avatar)):null;render()}
+  if(S.bgImg!==bgId){bgId=S.bgImg;const u=S.bgImg?(await idb.get(S.bgImg)||await cloudImg(S.bgImg)):null;document.body.classList.toggle('hasbg',!!u);if(u)document.body.style.setProperty('--bgimg',`url("${u}")`)}
+}
 const TIER={bronz:{c:'#c47a3a',xp:15,ad:'Bronz'},gumus:{c:'#9aa6b8',xp:30,ad:'Gümüş'},altin:{c:'#f2b600',xp:90,ad:'Altın'},platin:{c:'#7fd3ff',xp:300,ad:'Platin'}};
 const P={giris:10,dk:1,planTam:30,testDogru:5,testTam:25,kitapDogru:4,kitapTam:25,tekrar:5,ozet:10};
 const $=id=>document.getElementById(id);
@@ -423,9 +476,9 @@ function award(n,why,quiet){
   S.pts.total=Math.max(0,S.pts.total+n);
   S.pts.hist.unshift({d:today(),n,why});S.pts.hist=S.pts.hist.slice(0,80);
   const after=lvOf(S.pts.total);
-  if(mode==='veli'&&n>0){S.notices.push(`+${n} XP · ${why}`);if(after>before)S.notices.push(`LEVEL UP! Artık ${LV[after][2]} ${LV[after][1]} seviyesindesin!`);save();if(n>0)checkBadges();return}
+  if(mode==='veli'&&n>0){S.notices.push(`+${n} XP · ${why}`);if(after>before)S.notices.push(`KART YÜKSELTMESİ! Artık ${LV[after][2]} ${LV[after][1]} kartın var!`);save();if(n>0)checkBadges();return}
   save();
-  if(after>before){$('luEm').textContent=LV[after][2];$('luTx').textContent=`Seviye ${after+1}: ${LV[after][1]}! Böyle devam ${S.profile.name||''} 💪`;$('lvlUp').classList.remove('hide');confetti(80)}
+  if(after>before){$('luEm').innerHTML=cardHTML(true);$('luTx').textContent=`Yeni kartın: ${LV[after][1]} · ${ovrOf(S.pts.total)} genel! Böyle devam ${S.profile.name||''} ⚽`;$('lvlUp').classList.remove('hide');confetti(80)}
   else if(!quiet&&n>0){toast(`+${n} XP · ${why}`,'pts');if(n>=25)confetti(n>=100?90:40)}
   if(n>0)checkBadges();
 }
@@ -491,7 +544,7 @@ let view='bugun';
 function buildNav(){$('nav').className=mode==='veli'?'veli':'';$('nav').innerHTML=NAV[mode].map(([v,i,t])=>`<button data-go="${v}"><span>${i}</span>${t}</button>`).join('');$('nav').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 function go(v){view=v;VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v==='vkitap')vBook=null;if(v==='calis'&&!bt)renderBookTests();render();scrollTo(0,0)}
 document.querySelector('.lvl').onclick=()=>go('puan');
-function setMode(m){mode=m;$('hdr').classList.toggle('veli',m==='veli');$('hStu').classList.toggle('hide',m==='veli');$('modeBtn').textContent=m==='veli'?'🔒 Öğrenci moduna dön':'👤 Veli';$('htitle').textContent=m==='veli'?'Veli paneli':'Bugün ne çalışıyoruz?';buildNav();go(m==='veli'?'vpanel':'bugun')}
+function setMode(m){mode=m;$('hdr').classList.toggle('veli',m==='veli');$('hStu').classList.toggle('hide',m==='veli');$('modeBtn').textContent=m==='veli'?'🔒 Öğrenci moduna dön':'👤 Veli';$('htitle').textContent=m==='veli'?'Veli paneli':'Maç günü! Bugün ne çalışıyoruz?';buildNav();go(m==='veli'?'vpanel':'bugun')}
 $('modeBtn').onclick=()=>{if(mode==='veli'){setMode('ogr');return}
   $('pinTitle').textContent=S.veli.pin?'Veli girişi':'Veli PIN\'i belirle';$('pinMsg').textContent=S.veli.pin?'PIN\'i gir':'Çınar\'ın bilmediği 4 haneli bir PIN seç';$('pinIn').value='';$('pinOv').classList.remove('hide');$('pinIn').focus()};
 $('pinOk').onclick=()=>{const v=$('pinIn').value.trim();if(!S.veli.pin){if(!/^\d{4,6}$/.test(v)){$('pinMsg').textContent='4-6 haneli rakam gir';return}S.veli.pin=v;save()}else if(v!==S.veli.pin){$('pinMsg').textContent='Yanlış PIN';$('pinIn').value='';return}$('pinOv').classList.add('hide');if(!NAT()){try{localStorage.setItem('cinar_role','veli')}catch(e){}}setMode('veli')};
@@ -507,8 +560,8 @@ function render(){
   checkUnlocks();
   const day=today(),p=S.profile,tot=S.pts.total,li=lvOf(tot),lv=LV[li],nx=LV[li+1];
   $('hello').textContent=`${mode==='veli'?'':'Merhaba '+(p.name||'')+'! · '}${trDate(day)}`;
-  const pct=nx?Math.round((tot-lv[0])/(nx[0]-lv[0])*100):100,nxt=nx?`${nx[0]-tot} XP sonra: ${nx[2]} ${nx[1]}`:'Maksimum seviye!';
-  $('lvEm').textContent=lv[2];$('lvName').textContent=`Lv ${li+1} · ${lv[1]}`;$('xpNow').textContent=tot;$('coinNow').textContent=coins();$('lvBar').style.width=pct+'%';$('lvNext').textContent=nxt;
+  const pct=nx?Math.round((tot-lv[0])/(nx[0]-lv[0])*100):100,nxt=nx?`${nx[0]-tot} XP sonra: ${nx[2]} ${nx[1]} kartı`:'En üst kart: Efsane!';
+  loadMedia();$('lvEm').innerHTML=cardHTML(false);$('lvName').textContent=`${lv[2]} ${lv[1]} · ${ovrOf(tot)} genel`;$('xpNow').textContent=tot;$('coinNow').textContent=coins();$('lvBar').style.width=pct+'%';$('lvNext').textContent=nxt;
   $('sStreak').textContent=streak();$('sToday').textContent=S.log[day]||0;
   $('sWrong').textContent=S.wrongs.filter(w=>w.stage<3&&w.due<=day).length;
   const ne=S.items.filter(i=>i.type==='sinav'&&i.date>=day).sort((a,b)=>a.date<b.date?-1:1)[0];
@@ -538,6 +591,7 @@ function render(){
   $('upcoming').innerHTML=up||'<p class="mut">Önümüzdeki günler boş görünüyor.</p>';
 
   const its=[...S.items].filter(i=>i.date>=addDays(day,-14)).sort((a,b)=>a.date<b.date?-1:1);
+  drawCal('stu');
   $('stuItems').innerHTML=its.length?its.map(i=>`<div class="card" style="border-color:${col(i.ders)}66"><span class="pill" style="background:${col(i.ders)};color:#fff">${i.type==='sinav'?'Sınav':'Ödev'}</span> <b>${esc(i.ders)}</b> · ${esc(i.title)}<div class="mut">${esc(trDate(i.date))}${i.konu?' · '+esc(i.konu):''}</div>${i.score!=null?`<div style="font-weight:900">Not: ${i.score} ${i.score===100?'🥇':''}</div>`:i.pending!=null?`<div class="mut">Not ${i.pending} · veli onayı bekleniyor</div>`:''}</div>`).join(''):'<p class="mut">Henüz kayıt yok.</p>';
 
   const ws=[...S.wrongs].sort((a,b)=>a.due<b.due?-1:1);
@@ -547,7 +601,7 @@ function render(){
   $('sumList').innerHTML=S.summaries.length?S.summaries.map(s=>`<details class="card"><summary><b>${esc(s.ders)}</b> · ${esc(s.konu)} <span class="mut">${esc(s.date)}</span></summary><div class="sum" style="margin-top:10px">${esc(s.text)}</div></details>`).join(''):'<p class="mut">Henüz özet yok.</p>';
 
   /* rewards page */
-  $('pEm').textContent=lv[2];$('pLv').textContent=`Lv ${li+1} · ${lv[1]}`;$('pBar').style.width=pct+'%';$('pNext').textContent=nxt;$('pXp').textContent=tot;$('pCoin').textContent=coins();
+  $('pEm').innerHTML=cardHTML(true);$('pLv').textContent=`${lv[2]} ${lv[1]} kartı · ${ovrOf(tot)} genel`;$('pBar').style.width=pct+'%';$('pNext').textContent=nxt;$('pXp').textContent=tot;$('pCoin').textContent=coins();
   const used=screenUsed(day),cap=S.veli.maxEkran;
   $('capNote').textContent=`Bugün ödül ekran süresi: ${used}/${cap} dk. Coin harcamak seviyeni düşürmez; XP hep kalır.`;
   const mine=S.screen.filter(r=>r.status==='bekliyor');
@@ -755,7 +809,7 @@ function renderVeli(){
   $('vWarn').innerHTML=warn.length?warn.map(w=>`<div style="padding:4px 0">• ${esc(w)}</div>`).join(''):'<p class="mut">Her şey yolunda görünüyor.</p>';
   tickCd();
   /* books, calendar, rewards, settings */
-  renderVBooks();renderVItems();
+  renderVBooks();renderVItems();$('avPrev').innerHTML=cardHTML(false);
   $('capMin').value=S.veli.maxEkran;
   $('vRewards').innerHTML=S.rewards.map(r=>`<div class="card rw"><b>${esc(r.ic)} ${esc(r.name)}</b><div class="row"><span class="pill">${r.mins?r.mins+' dk':'ekran dışı'}${r.dev?' · '+esc(r.dev):''}</span><input type="number" min="10" step="10" value="${r.cost}" style="width:100px" data-cost="${r.id}" aria-label="Fiyat"><span class="mut">🪙</span><button class="sec" data-rdel="${r.id}">Sil</button></div></div>`).join('');
   $('vRewards').querySelectorAll('[data-cost]').forEach(i=>i.onchange=()=>{S.rewards.find(r=>r.id===i.dataset.cost).cost=Math.max(10,+i.value||10);save()});
@@ -837,12 +891,35 @@ $('bAdd').onclick=()=>{const ad=$('bAd').value.trim();if(!ad){toast('Kitap adın
 
 /* ---------- veli: calendar ---------- */
 function renderVItems(){
-  const day=today(),items=[...S.items].sort((a,b)=>a.date<b.date?-1:1).filter(i=>i.date>=addDays(day,-21));
-  $('itemList').innerHTML=items.length?items.map(i=>{const m=i.type==='sinav'&&i.date>=day?matchTests(i):[];return `<div class="card" style="border-color:${col(i.ders)}66"><div class="row sb"><div><span class="pill" style="background:${col(i.ders)};color:#fff">${i.type==='sinav'?'Sınav':'Ödev'}</span> <b>${esc(i.ders)}</b> · ${esc(i.title)}<div class="mut">${esc(trDate(i.date))} · ${esc(i.source||'')}${i.score!=null?' · Not: '+i.score:''}</div></div><button class="sec" data-del="${i.id}">Sil</button></div>
-  ${i.type==='sinav'?`<label for="kn-${i.id}">Konular</label><div class="row"><input id="kn-${i.id}" value="${esc(i.konu||'')}" style="flex:1"><button class="sec" data-kn="${i.id}">Kaydet</button></div>${i.date>=day?`<div class="mut" style="margin-top:6px">${m.length?'📚 Plana girecek testler: '+m.map(x=>esc(`${x.t.konu} T${x.t.no}`)).join(', '):'Eşleşen kitap testi yok, yapay zekâ testi planlanır.'}</div>`:''}`:''}</div>`}).join(''):'<p class="mut">Henüz kayıt yok.</p>';
-  $('itemList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.items=S.items.filter(i=>i.id!==b.dataset.del);save();render()});
-  $('itemList').querySelectorAll('[data-kn]').forEach(b=>b.onclick=()=>{S.items.find(i=>i.id===b.dataset.kn).konu=$('kn-'+b.dataset.kn).value.trim();save();toast('Konular kaydedildi, plan güncellendi');render()});
+  drawCal('veli');
+  const day=today(),items=[...S.items].sort((a,b)=>a.date<b.date?-1:1).filter(i=>i.date>=addDays(day,-21)||i.id===editItem);
+  $('itemList').innerHTML=items.length?items.map(i=>{
+    if(i.id===editItem){const opts=[...new Set([...DERSLER,i.ders])];return `<div class="card" id="it-${i.id}" style="border-color:var(--o)"><b>Düzenle</b><div class="grid"><div><label for="eT">Tür</label><select id="eT"><option value="sinav" ${i.type==='sinav'?'selected':''}>Sınav</option><option value="odev" ${i.type==='odev'?'selected':''}>Ödev</option></select></div><div><label for="eD">Ders</label><select id="eD">${opts.map(d=>`<option ${d===i.ders?'selected':''}>${esc(d)}</option>`).join('')}</select></div><div><label for="eDt">Tarih</label><input id="eDt" type="date" value="${esc(i.date)}"></div></div><label for="eTi">Başlık</label><input id="eTi" value="${esc(i.title)}"><label for="eK">Konular (virgülle)</label><input id="eK" value="${esc(i.konu||'')}"><div class="row" style="margin-top:10px"><button id="eSave">Kaydet</button><button class="sec" id="eCancel">Vazgeç</button></div></div>`}
+    const m=i.type==='sinav'&&i.date>=day?matchTests(i):[];
+    return `<div class="card" id="it-${i.id}" style="border-color:${col(i.ders)}66"><div class="row sb"><div><span class="pill" style="background:${col(i.ders)};color:#fff">${i.type==='sinav'?'Sınav':'Ödev'}</span> <b>${esc(i.ders)}</b> · ${esc(i.title)}<div class="mut">${esc(trDate(i.date))} · ${esc(i.source||'')}${i.score!=null?' · Not: '+i.score:''}</div>${i.konu?`<div style="font-size:15px;margin-top:2px">Konular: ${esc(i.konu)}</div>`:''}</div><div class="row"><button class="sec" data-ei="${i.id}">Düzenle</button><button class="sec" data-del="${i.id}">Sil</button></div></div>
+    ${i.type==='sinav'&&i.date>=day?`<div class="mut" style="margin-top:6px">${m.length?'📚 Plana girecek testler: '+m.map(x=>esc(`${x.t.konu} T${x.t.no}`)).join(', '):'Eşleşen kitap testi yok, yapay zekâ testi planlanır.'}</div>`:''}</div>`}).join(''):'<p class="mut">Henüz kayıt yok.</p>';
+  $('itemList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Emin misin?';return}S.items=S.items.filter(i=>i.id!==b.dataset.del);save();render()});
+  $('itemList').querySelectorAll('[data-ei]').forEach(b=>b.onclick=()=>{editItem=b.dataset.ei;renderVItems();const c=$('it-'+editItem);c&&c.scrollIntoView({block:'center'})});
+  const sv=$('eSave');if(sv){sv.onclick=()=>{const i=S.items.find(x=>x.id===editItem);if(!i)return;const dt=$('eDt').value;if(!dt){toast('Tarih seç');return}Object.assign(i,{type:$('eT').value,ders:$('eD').value,date:dt,title:$('eTi').value.trim()||i.title,konu:$('eK').value.trim()});editItem=null;save();toast('Kaydedildi, plan güncellendi');render()};$('eCancel').onclick=()=>{editItem=null;renderVItems()}}
 }
+let editItem=null,calOff={stu:0,veli:0},calSel={stu:null,veli:null};
+function calHTML(k){const t=today(),b=parse(t),m=new Date(b.getFullYear(),b.getMonth()+calOff[k],1),y=m.getFullYear(),mo=m.getMonth(),first=(m.getDay()+6)%7,dim=new Date(y,mo+1,0).getDate(),sel=calSel[k]||t;
+  let c='';for(let i=0;i<first;i++)c+='<div></div>';
+  for(let d=1;d<=dim;d++){const ds=ymd(new Date(y,mo,d)),its=S.items.filter(x=>x.date===ds).sort((a,b)=>a.type<b.type?1:-1);
+    c+=`<button class="cd ${ds===t?'td':''} ${ds===sel?'sl':''}" data-cd="${ds}" aria-label="${esc(trDate(ds))}${its.length?', '+its.length+' kayıt':''}"><span class="dn">${d}</span><span class="ev">${its.slice(0,3).map(x=>`<em class="${x.type==='sinav'?'ex':'hw'}" style="--dc:${col(x.ders)}">${x.type==='sinav'?'⚽ ':''}${esc(x.ders.slice(0,3))}</em>`).join('')}${its.length>3?`<em>+${its.length-3}</em>`:''}</span></button>`}
+  const di=S.items.filter(x=>x.date===sel);
+  return `<div class="card"><div class="row sb"><button class="sec" data-cm="-1" aria-label="Önceki ay">‹</button><b style="font-size:19px">${esc(m.toLocaleDateString('tr-TR',{month:'long',year:'numeric'}))}</b><button class="sec" data-cm="1" aria-label="Sonraki ay">›</button></div>
+  <div class="cg">${['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(x=>`<div class="wd">${x}</div>`).join('')}${c}</div>
+  <div class="mut" style="margin-top:6px">⚽ dolu renk: sınav · açık renk: ödev</div>
+  <div class="cdet"><b>${esc(trDate(sel))}</b>${di.length?di.map(x=>`<div class="row sb" style="padding:6px 0;border-top:1px solid var(--line)"><span><span class="pill" style="background:${col(x.ders)};color:#fff">${x.type==='sinav'?'Sınav':'Ödev'}</span> <b>${esc(x.ders)}</b> · ${esc(x.title)}${x.konu?`<span class="mut"> · ${esc(x.konu)}</span>`:''}</span>${k==='veli'?`<button class="sec" data-ed="${x.id}">Düzenle</button>`:''}</div>`).join(''):'<div class="mut">Bu gün boş.</div>'}</div></div>`}
+function drawCal(k){const el=$(k==='stu'?'stuCal':'vCal');if(!el)return;el.innerHTML=calHTML(k);
+  el.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{calSel[k]=b.dataset.cd;drawCal(k)});
+  el.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{calOff[k]+=+b.dataset.cm;drawCal(k)});
+  el.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{editItem=b.dataset.ed;renderVItems();const c=$('it-'+editItem);c&&c.scrollIntoView({block:'center'})})}
+function cropSquare(file,size=480){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2*0.6,s,s,0,0,size,size);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>rej(new Error('Görsel açılamadı'));im.src=u})}
+$('avIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=await cropSquare(f),id='av-'+uid();await idb.put(id,d);cloudPut(id,d);S.avatar=id;save();await loadMedia();render();toast('Kart fotoğrafı eklendi ⚽')}catch(err){toast(err.message)}e.target.value=''};
+$('bgIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=await compress(f,1600),id='bg-'+uid();await idb.put(id,d);cloudPut(id,d);S.bgImg=id;save();await loadMedia();toast('Arka plan eklendi')}catch(err){toast(err.message)}e.target.value=''};
+$('avDel').onclick=()=>{S.avatar='';save();loadMedia()};$('bgDel').onclick=()=>{S.bgImg='';save();loadMedia()};
 $('iDate').value=addDays(today(),7);
 $('addItem').onclick=()=>{const it={id:uid(),type:$('iType').value,ders:$('iDers').value,title:$('iTitle').value.trim()||($('iType').value==='sinav'?'Sınav':'Ödev'),konu:$('iKonu').value.trim(),date:$('iDate').value,done:false,source:'Elle'};if(!it.date){toast('Tarih seç');return}S.items.push(it);save();$('iTitle').value='';$('iKonu').value='';render();toast('Eklendi')};
 let imp=[];
