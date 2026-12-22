@@ -51,7 +51,16 @@ header::before{content:"";position:absolute;left:50%;top:50%;width:230px;height:
 header .pitchline{position:absolute;left:50%;top:0;bottom:0;border-left:3px solid rgba(255,255,255,.35);pointer-events:none}
 header.veli{background:var(--navy)}
 header.photo{background:var(--hdrimg) center/cover no-repeat}header.photo::before,header.photo .pitchline{display:none}header.photo .lvl{background:rgba(0,0,0,.45)}header.photo #hello,header.photo h1{text-shadow:0 2px 8px rgba(0,0,0,.6)}
-header.veli::before{display:none}header.veli .pitchline{display:none}
+header.veli::before{display:none}
+.wx{margin-top:10px;background:rgba(6,20,12,.72);border:2px solid rgba(255,255,255,.28);border-radius:18px;padding:10px 14px;color:#fff;position:relative}
+.wxh{font-size:13px;font-weight:800;letter-spacing:.02em;opacity:.95;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wxg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;margin-top:6px}
+.wxs span{display:block;font-size:11px;letter-spacing:.1em;opacity:.8;font-weight:800}
+.wxs b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.wxs i{font-style:normal;font-size:13px;opacity:.9}
+.wx .vs{font-weight:900;font-size:13px;background:#22c55e;color:#04220f;border-radius:99px;padding:3px 9px}
+.wxt{margin-top:8px;background:var(--y);color:#3a2a00;border-radius:12px;padding:6px 10px;font-weight:800;text-align:center;font-size:15px}
+.wxr{margin-top:6px;background:#2f6bff;color:#fff;border-radius:12px;padding:5px 10px;font-weight:800;text-align:center;font-size:14px}header.veli .pitchline{display:none}
 body.hasbg::before{content:"";position:fixed;inset:0;background:var(--bgimg) center/cover no-repeat;opacity:.22;z-index:-1;pointer-events:none}
 header .wrap{position:relative;z-index:1}
 .lvl{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.2);border-radius:18px;padding:10px 14px;margin-top:12px;cursor:pointer}
@@ -95,6 +104,7 @@ header .wrap{position:relative;z-index:1}
           <div style="font-size:12px;opacity:.9;margin-top:4px" id="lvNext"></div>
         </div>
       </div>
+      <div id="wx"></div>
       <div class="stats">
         <div class="stat" style="background:var(--o)"><b id="sStreak">0</b><span>🔥 gün seri</span></div>
         <div class="stat" style="background:var(--b)"><b id="sToday">0</b><span>⏱ dk bugün</span></div>
@@ -330,7 +340,8 @@ nav.veli button.on{background:var(--navy)}
   </div>
   <h2>Haftalık ders programı</h2>
   <div class="card"><p class="mut" style="margin-top:0">Her güne o gün olan dersleri işaretle. Günlük kontrol listesi ve günün testi buna göre hazırlanır.</p><div id="schedEd"></div>
-    <div class="row" style="margin-top:10px"><input id="exDers" placeholder="Listede olmayan ders (ör. Bilişim)" style="flex:1"><button class="sec" id="exAdd">Ders ekle</button></div></div>
+    <div class="row" style="margin-top:10px"><input id="exDers" placeholder="Listede olmayan ders (ör. Bilişim)" style="flex:1"><button class="sec" id="exAdd">Ders ekle</button></div>
+    <h3 style="margin:18px 0 4px">Dersler ve çanta hatırlatmaları</h3><p class="mut" style="margin:0 0 6px">Ertesi gün bu ders varsa Çınar'ın kontrol listesine hatırlatma olarak girer. İstemediğin dersi ✕ ile sil.</p><div id="dersEd"></div></div>
   <h2>Online ödev ortamları</h2>
   <div class="card"><p class="mut" style="margin-top:0">Çınar her gün bunları kontrol etmeli. Kontrol listesine madde olarak girer.</p><div id="platEd" class="row"></div>
     <div class="row" style="margin-top:10px"><input id="plIn" placeholder="Ör. Bilfen Akademi" style="flex:1"><button class="sec" id="plAdd">Ekle</button></div></div>
@@ -631,7 +642,7 @@ function seg(k){document.querySelectorAll('[data-seg]').forEach(x=>x.classList.t
 
 /* ---------- render: student ---------- */
 function render(){
-  checkUnlocks();applyHdr();
+  checkUnlocks();applyHdr();renderWx();
   const day=today(),p=S.profile,tot=S.pts.total,li=lvOf(tot),lv=LV[li],nx=LV[li+1];
   $('hello').textContent=`${mode==='veli'?'':'Merhaba '+(p.name||'')+'! · '}${trDate(day)}`;
   const pct=nx?Math.round((tot-lv[0])/(nx[0]-lv[0])*100):100,nxt=nx?`${nx[0]-tot} XP sonra: ${nx[2]} ${nx[1]} kartı`:'En üst kart: Efsane!';
@@ -1358,7 +1369,13 @@ function resultHTML(pk,lt){const r=lt.res,wr=lt.qs.length-r.ok;
 
 const isVeliDevQ=()=>{try{return localStorage.getItem('cinar_role')==='veli'}catch(e){return false}};
 /* ================= DERS PROGRAMI, KONTROL LİSTESİ, OKUMA, GÜNÜN TESTİ, EĞİTİM ================= */
-S.schedule=S.schedule||{1:[],2:[],3:[],4:[],5:[],6:[],0:[]};S.extraDers=S.extraDers||[];
+S.schedule=S.schedule||{1:[],2:[],3:[],4:[],5:[],6:[],0:[]};S.extraDers=S.extraDers||[];S.hiddenDers=S.hiddenDers||[];S.dersNotes=S.dersNotes||{};
+if(!S.extraInit){S.extraInit=1;for(const d of ['Beden Eğitimi','Müzik','Görsel Sanatlar','Bilişim','Almanca'])if(!S.extraDers.includes(d))S.extraDers.push(d);
+  S.dersNotes=Object.assign({'Beden Eğitimi':'Pinpon raketini almayı ve spor ayakkabını giymeyi unutma','Müzik':'Gitarını unutma','Görsel Sanatlar':'Resim malzemelerini unutma'},S.dersNotes)}
+const allDers=()=>[...DERSLER,...S.extraDers].filter(d=>!S.hiddenDers.includes(d));
+const noteIc=d=>{const s=d.toLocaleLowerCase('tr');return /beden|spor/.test(s)?'🏓':/müzik|gitar|koro/.test(s)?'🎸':/görsel|resim|sanat/.test(s)?'🎨':/bilişim/.test(s)?'💻':'📌'};
+function nextSchool(day){for(let i=1;i<=7;i++){const d=addDays(day,i),w=wd(d);if((w>=1&&w<=5)||dersOf(d).length)return d}return addDays(day,1)}
+const schoolLabel=(day,nd)=>diff(day,nd)===1?'Yarın':parse(nd).toLocaleDateString('tr-TR',{weekday:'long'});
 S.platforms=S.platforms||['Bilfen Akademi','Google Classroom','MEBİ'];S.checks=S.checks||{};S.chkBonus=S.chkBonus||{};
 S.reads=S.reads||[];S.readLog=S.readLog||{};
 const GUN=[[1,'Pzt'],[2,'Sal'],[3,'Çar'],[4,'Per'],[5,'Cum'],[6,'Cmt'],[0,'Paz']];
@@ -1384,7 +1401,10 @@ function checklist(day){
   d.forEach(x=>its.push({k:'odev-'+x,t:`${x}: bugünün ödevini yaptım (ya da ödev yoktu)`,c:col(x)}));
   S.platforms.forEach(p=>its.push({k:'pl-'+p,t:`${p}'ı kontrol ettim; online ödev varsa yaptım`,c:'#8b5cf6'}));
   S.items.filter(i=>i.type==='odev'&&(!i.done||(S.checks[day]||{})['it-'+i.id])&&diff(day,i.date)>=0&&diff(day,i.date)<=2).forEach(i=>its.push({k:'it-'+i.id,t:`${i.ders}: ${i.title} (${diff(day,i.date)===0?'bugün':diff(day,i.date)===1?'yarın':'2 gün sonra'} teslim)`,c:col(i.ders),item:i.id}));
-  if(tom.length)its.push({k:'canta',t:`Yarının dersleri için çantamı hazırladım (${tom.join(', ')})`,c:'#ff7a1a'});
+  const nd=nextSchool(day),nl=dersOf(nd),lb=schoolLabel(day,nd);
+  its.push({k:'canta',t:`🎒 ${lb} için çantamı hazırladım${nl.length?` (${nl.join(', ')})`:''}`,c:'#ff7a1a'});
+  nl.forEach(x=>{const n=(S.dersNotes||{})[x];if(n)its.push({k:'not-'+x,t:`${noteIc(x)} ${lb} ${x} var: ${n}`,c:col(x)})});
+  const w=wxFor(nd);if(w)its.push({k:'kiyafet',t:`👕 ${lb} için kıyafetimi hazırladım: ${wxGuide(Math.min(w.m.t,w.a.t))}${w.rain?' ☔ Şemsiye/yağmurluk':''}`,c:'#2f6bff'});
   return its;
 }
 function renderChecks(){
@@ -1417,13 +1437,18 @@ function renderRead(){
   $('rdDone').onclick=()=>{if($('rdDone').dataset.c!=='1'){$('rdDone').dataset.c='1';$('rdDone').textContent='Emin misin?';return}finishBook()};
 }
 function renderSched(){
-  const all=[...DERSLER,...S.extraDers];
+  const all=allDers();
   $('schedEd').innerHTML=GUN.map(([n,ad])=>`<div class="sday"><b>${ad}</b><div class="row" style="gap:6px">${all.map(d=>{const on=(S.schedule[n]||[]).includes(d);return `<button class="chip ${on?'on':''}" data-sd="${n}" data-dr="${esc(d)}" style="${on?'background:'+col(d):''}" aria-pressed="${on}">${esc(d)}</button>`}).join('')}</div></div>`).join('');
   $('schedEd').querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{const n=b.dataset.sd,d=b.dataset.dr,a=S.schedule[n]=S.schedule[n]||[];const i=a.indexOf(d);if(i>=0)a.splice(i,1);else{a.push(d);a.sort((x,y)=>all.indexOf(x)-all.indexOf(y))}save();renderSched()});
+  $('dersEd').innerHTML=all.map(d=>`<div class="sday" style="grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;align-items:center"><b><span class="pill" style="background:${col(d)};color:#fff">${esc(d)}</span></b><input data-dn="${esc(d)}" value="${esc((S.dersNotes||{})[d]||'')}" placeholder="Hatırlatma (ör. Gitarını unutma)" aria-label="${esc(d)} hatırlatma"><button class="sec" data-dx="${esc(d)}" aria-label="${esc(d)} dersini sil" style="color:var(--bad)">✕</button></div>`).join('');
+  $('dersEd').querySelectorAll('[data-dn]').forEach(i=>i.onchange=()=>{S.dersNotes=S.dersNotes||{};const v=i.value.trim();if(v)S.dersNotes[i.dataset.dn]=v;else delete S.dersNotes[i.dataset.dn];save();toast('Hatırlatma kaydedildi')});
+  $('dersEd').querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{const d=b.dataset.dx;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Sil?';return}
+    if(DERSLER.includes(d)){S.hiddenDers=[...new Set([...(S.hiddenDers||[]),d])]}else S.extraDers=S.extraDers.filter(x=>x!==d);
+    for(const k in S.schedule)S.schedule[k]=(S.schedule[k]||[]).filter(x=>x!==d);if(S.dersNotes)delete S.dersNotes[d];save();renderSched();toast(d+' silindi')});
   $('platEd').innerHTML=S.platforms.map(p=>`<span class="chip on" style="background:#8b5cf6">${esc(p)} <button class="sec" data-pd="${esc(p)}" aria-label="${esc(p)} sil" style="min-height:0;padding:0 6px;border:0;color:#fff">✕</button></span>`).join('')||'<span class="mut">Henüz yok.</span>';
   $('platEd').querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{S.platforms=S.platforms.filter(p=>p!==b.dataset.pd);save();renderSched()});
 }
-$('exAdd').onclick=()=>{const v=$('exDers').value.trim();if(!v)return;if(![...DERSLER,...S.extraDers].includes(v))S.extraDers.push(v);$('exDers').value='';save();renderSched()};
+$('exAdd').onclick=()=>{const v=$('exDers').value.trim();if(!v)return;S.hiddenDers=(S.hiddenDers||[]).filter(x=>x!==v);if(![...DERSLER,...S.extraDers].includes(v))S.extraDers.push(v);$('exDers').value='';save();renderSched()};
 $('plAdd').onclick=()=>{const v=$('plIn').value.trim();if(!v)return;if(!S.platforms.includes(v))S.platforms.push(v);$('plIn').value='';save();renderSched()};
 
 /* --- eğitim turu --- */
@@ -1571,8 +1596,32 @@ $('hdrBtn').onclick=()=>$('hdrIn').click();$('hdrBtn2').onclick=()=>$('hdrIn').c
 $('hdrIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Fotoğraf işleniyor…');try{S.hdrBg=await drawTo(f,1400,1400,false,.7);save();applyHdr();toast('Başlık fotoğrafın değişti 📸','pts')}catch(err){toast('Yüklenemedi: '+err.message)}e.target.value=''};
 $('hdrDel').onclick=()=>{S.hdrBg='';save();applyHdr();toast('Saha görünümüne dönüldü ⚽')};
 
+
+/* ================= HAVA DURUMU (Open-Meteo, Ümraniye) ================= */
+const WX_LAT=41.026,WX_LON=29.097;let wxData=null;
+try{const c=JSON.parse(localStorage.getItem('cinar_wx')||'null');if(c)wxData=c.d}catch(e){}
+const WXC=c=>c===0?['☀️','Açık']:c<=2?['⛅','Parçalı bulutlu']:c===3?['☁️','Bulutlu']:c<=48?['🌫️','Sisli']:c<=57?['🌦️','Çiseleme']:c<=67?['🌧️','Yağmurlu']:c<=77?['❄️','Karlı']:c<=82?['🌧️','Sağanak']:c<=86?['🌨️','Kar sağanağı']:['⛈️','Gök gürültülü'];
+function wxGuide(t){return t<=8?'🥶 Çok soğuk: kalın mont ve uzun kollu kıyafet giy':t<=15?'🧥 Soğuk: uzun kollu giy':t<=24?'🧢 Serin: uzun ya da kısa kollu giy':'☀️ Sıcak: kısa kollu giy'}
+function wxFor(d){const H=wxData&&wxData.hourly;if(!H)return null;const pick=hs=>{const ix=H.time.map((t,i)=>[t,i]).filter(([t])=>t.startsWith(d)&&hs.includes(+t.slice(11,13))).map(x=>x[1]);if(!ix.length)return null;
+  const t=Math.round(ix.reduce((a,i)=>a+H.temperature_2m[i],0)/ix.length),c=Math.max(...ix.map(i=>H.weather_code[i])),p=Math.max(...ix.map(i=>(H.precipitation_probability||[])[i]||0));return {t,c,p}};
+  const m=pick([7,8]),a=pick([15,16]);if(!m||!a)return null;return {m,a,rain:Math.max(m.p,a.p)>=50}}
+function renderWx(){const el=$('wx');if(!el)return;const day=today(),nd=nextSchool(day),w=wxFor(nd);
+  if(!w){el.innerHTML='';return}
+  const lb=schoolLabel(day,nd),[mi,ml]=WXC(w.m.c),[ai,al]=WXC(w.a.c);
+  el.innerHTML=`<div class="wx" role="group" aria-label="${esc(lb)} hava durumu"><div class="wxh"><span>⚽ ${esc(lb)} maç günü hava durumu</span><span>📍 Ümraniye · ${esc(parse(nd).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}))}</span></div>
+  <div class="wxg"><div class="wxs"><span>SABAH 07-09</span><b>${mi} ${w.m.t}°</b><i>${ml}${w.m.p>=30?` · %${w.m.p} yağış`:''}</i></div><div class="vs">VS</div><div class="wxs"><span>ÖĞLEDEN SONRA 15-17</span><b>${ai} ${w.a.t}°</b><i>${al}${w.a.p>=30?` · %${w.a.p} yağış`:''}</i></div></div>
+  <div class="wxt">${wxGuide(Math.min(w.m.t,w.a.t))}</div>${w.rain?'<div class="wxr">☔ Yağmur bekleniyor: şemsiye ya da yağmurluk al</div>':''}</div>`}
+async function loadWx(force){
+  try{const c=JSON.parse(localStorage.getItem('cinar_wx')||'null');if(!force&&c&&Date.now()-c.t<3600e3){wxData=c.d;renderWx();return}}catch(e){}
+  try{let d;
+    if(DEMO){const H={time:[],temperature_2m:[],weather_code:[],precipitation_probability:[]};for(let i=0;i<8;i++){const ds=addDays(today(),i);for(let hh=0;hh<24;hh++){H.time.push(`${ds}T${pad(hh)}:00`);H.temperature_2m.push(4+i%3+Math.max(0,hh-7)*.6);H.weather_code.push(hh<12?2:61);H.precipitation_probability.push(hh<12?10:60)}}d={hourly:H}}
+    else{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${WX_LAT}&longitude=${WX_LON}&hourly=temperature_2m,weather_code,precipitation_probability&timezone=Europe%2FIstanbul&forecast_days=8`);if(!r.ok)throw new Error(r.status);d=await r.json()}
+    wxData=d;try{localStorage.setItem('cinar_wx',JSON.stringify({t:Date.now(),d}))}catch(e){}renderWx();if(mode!=='veli')renderChecks();
+  }catch(e){}
+}
+
 /* ---------- demo seed ---------- */
-if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.schedule={1:['Türkçe','Matematik','İngilizce'],2:['Fen Bilimleri','Sosyal Bilgiler','Türkçe'],3:['Matematik','Din Kültürü','İngilizce'],4:['Türkçe','Fen Bilimleri','Matematik'],5:['Sosyal Bilgiler','İngilizce','Matematik'],6:[],0:[]};S.reads=[{id:'rb1',title:'Küçük Prens',total:112,read:46,done:false,start:addDays(d,-5)}];S.profile.apiKey='demo';S.veli.pin='1234';
+if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.schedule={1:['Türkçe','Matematik','İngilizce','Müzik'],2:['Fen Bilimleri','Sosyal Bilgiler','Türkçe'],3:['Matematik','Din Kültürü','İngilizce','Beden Eğitimi'],4:['Türkçe','Fen Bilimleri','Matematik'],5:['Sosyal Bilgiler','İngilizce','Matematik'],6:[],0:[]};S.reads=[{id:'rb1',title:'Küçük Prens',total:112,read:46,done:false,start:addDays(d,-5)}];S.profile.apiKey='demo';S.veli.pin='1234';
   const mk=(n,arr,key)=>{const id='t'+uid();if(n.res)S.res[id]=n.res;return {id,no:n.no,konu:n.konu,qs:arr.map((x,i)=>({n:i+1,q:x[0],opts:x[1],ans:key?key[i]:'',img:''}))}};
   const K=(a,b,n)=>{const k=kq(a,b,n);return [k.q,k.opts]};
   const ond=[['0,4 ondalık gösteriminin kesir hâli hangisidir?',['4/10','4/100','40/10','1/4']],['3/10 kesrinin ondalık gösterimi hangisidir?',['0,3','3,0','0,03','30,0']],['Hangisi 0,5\'e eşittir?',['1/2','1/5','5/100','2/5']],['0,7 ile 0,9 arasındaki ondalık gösterim hangisidir?',['0,8','0,6','1,0','0,09']]];
@@ -1599,6 +1648,7 @@ if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.schedule={1:['Türkçe','Mat
 if(DEMO)document.querySelectorAll('.demoNote').forEach(e=>e.classList.remove('hide'));
 setMode('ogr');renderBookTests();natPost({type:'status'});
 if(!S.tutDone&&!isVeliDevQ())setTimeout(openTut,1200);
+loadWx();setInterval(()=>loadWx(),3600e3);
 if(S.profile.gcBridge&&(!S.gcLast||Date.now()-S.gcLast>4*3600e3))setTimeout(()=>bridgeSync(true),2500);
 gcReturn();
 const isVeliDev=()=>{try{return localStorage.getItem('cinar_role')==='veli'}catch(e){return false}};
