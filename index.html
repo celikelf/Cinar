@@ -301,7 +301,9 @@ nav.veli button.on{background:var(--navy)}
   <h2>Google Classroom</h2>
   <div class="card">
     <p class="mut">Ödevleri teslim tarihleriyle alır; duyurulardan ve ödev açıklamalarından sınav tarihlerini ve konularını okur.</p>
-    <div class="row"><button id="gcBtn">Classroom'u tara</button><span class="mut" id="gcMsg"></span></div>
+    <label for="gcBr">Classroom köprü adresi (Apps Script web uygulaması, sonunda ?k=… ile)</label><input id="gcBr" placeholder="https://script.google.com/macros/s/…/exec?k=…" autocomplete="off">
+    <div class="row" style="margin-top:10px"><button id="gcBtn">Classroom'u tara</button><span class="mut" id="gcMsg"></span></div>
+    <p class="mut" id="gcLast" style="margin-bottom:0"></p>
   </div>
   <div id="impPrev"></div>
   <h2>Elle ekle</h2>
@@ -768,6 +770,7 @@ async function mock(messages){await new Promise(r=>setTimeout(r,500));const t=JS
   if(t.includes('çalışma özeti'))return {ozet:'ANA FİKİR\nKesirler bir bütünün eş parçalarını gösterir.\n\nBİLMEN GEREKENLER\n• Paydaları eşit kesirler toplanırken paylar toplanır, payda aynı kalır.\n• Paydalar farklıysa önce genişletme ile eşitlenir.\n• Payları eşitse paydası küçük olan kesir daha büyüktür.\n\nÖRNEK\n1/3 + 1/6 = 2/6 + 1/6 = 3/6 = 1/2\n\nDİKKAT!\nPaydaları toplamak en sık hata: 1/2 + 1/4 ≠ 2/6\n\nKENDİNİ DENE\n1) 2/5 + 1/5 = ?\n2) 3/4 mü büyük, 3/8 mi?\nCevaplar: 3/5 · 3/4'};
   if(t.includes('test kitabından bir sayfa')){const m=t.match(/Son test no: (\d+)/),n=(m?+m[1]:0)+1;return {tests:[{no:n,konu:'Kesirlerle toplama',questions:[[1,4,7],[2,3,9],[3,5,11],[4,1,8]].map((x,i)=>{const k=kq(x[0],x[1],x[2]);return {n:i+1,q:k.q,options:k.opts,hasFigure:false}})}]}}
   if(t.includes('cevap anahtarı')){const m=t.match(/Soru sayıları: (\{[^}]*\})/);const o={};try{const ss=JSON.parse(m[1].replace(/\\"/g,'"'));for(const k in ss)o[k]='A'.repeat(ss[k])}catch(e){}return {tests:o}}
+  if(t.includes('Classroom duyuruları'))return {items:[{type:'sinav',ders:'Matematik',title:'2. yazılı',konu:'kesirlerle toplama-çıkarma, ondalık gösterim',date:addDays(today(),17)}]};
   if(t.includes('duyurusundaki'))return {items:[{type:'sinav',ders:'Türkçe',title:'1. dönem 2. yazılı',konu:'sözcükte anlam, paragrafta ana fikir',date:addDays(today(),9)},{type:'sinav',ders:'Matematik',title:'Kesirler quiz',konu:'kesirlerle toplama',date:addDays(today(),5)},{type:'odev',ders:'İngilizce',title:'Unit 5 kelime kartları',konu:'',date:addDays(today(),4)}]};
   return {ok:true}}
 const readImg=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
@@ -891,7 +894,9 @@ function renderVeli(){
   $('vWarn').innerHTML=warn.length?warn.map(w=>`<div style="padding:4px 0">• ${esc(w)}</div>`).join(''):'<p class="mut">Her şey yolunda görünüyor.</p>';
   tickCd();
   /* books, calendar, rewards, settings */
-  renderVBooks();renderVItems();renderVH();renderSched();$('avPrev').innerHTML=cardHTML(false);
+  renderVBooks();renderVItems();renderVH();renderSched();
+  if(document.activeElement!==$('gcBr'))$('gcBr').value=S.profile.gcBridge||'';$('gcLast').textContent=S.gcLast?`Son okuma: ${new Date(S.gcLast).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} · uygulama açılınca 4 saatte bir kendiliğinden okur.`:'';
+  if(S.gcPending.length&&!$('impPrev').innerHTML)showImport(S.gcPending,'Classroom');$('avPrev').innerHTML=cardHTML(false);
   $('capMin').value=S.veli.maxEkran;
   $('vRewards').innerHTML=S.rewards.map(r=>`<div class="card rw"><b>${esc(r.ic)} ${esc(r.name)}</b><div class="row"><span class="pill">${r.mins?r.mins+' dk':'ekran dışı'}${r.dev?' · '+esc(r.dev):''}</span><input type="number" min="10" step="10" value="${r.cost}" style="width:100px" data-cost="${r.id}" aria-label="Fiyat"><span class="mut">🪙</span><button class="sec" data-rdel="${r.id}">Sil</button></div></div>`).join('');
   $('vRewards').querySelectorAll('[data-cost]').forEach(i=>i.onchange=()=>{S.rewards.find(r=>r.id===i.dataset.cost).cost=Math.max(10,+i.value||10);save()});
@@ -1013,11 +1018,11 @@ $('avDel').onclick=()=>{S.avatarData='';save();loadMedia();render()};$('bgDel').
 $('iDate').value=addDays(today(),7);
 $('addItem').onclick=()=>{const it={id:uid(),type:$('iType').value,ders:$('iDers').value,title:$('iTitle').value.trim()||($('iType').value==='sinav'?'Sınav':'Ödev'),konu:$('iKonu').value.trim(),date:$('iDate').value,done:false,source:'Elle'};if(!it.date){toast('Tarih seç');return}S.items.push(it);save();$('iTitle').value='';$('iKonu').value='';render();toast('Eklendi')};
 let imp=[];
-const EXTRACT=`Ders adını şu listeden biriyle eşle: ${DERSLER.join(', ')}. Sınavlarda konuları mutlaka yaz. JSON: {"items":[{"type":"sinav|odev","ders":"...","title":"kısa başlık","konu":"konular, virgülle","date":"YYYY-MM-DD"}]}`;
+const EXTRACT=`Ders adını mümkünse şu listeden biriyle eşle: ${DERSLER.join(', ')}; listede yoksa dersin kendi adını yaz (ör. Almanca, Bilişim). Sınavlarda konuları mutlaka yaz. JSON: {"items":[{"type":"sinav|odev","ders":"...","title":"kısa başlık","konu":"konular, virgülle","date":"YYYY-MM-DD"}]}`;
 function showImport(list,src){
   imp=list.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)).map(x=>({...x,src}));
   $('impPrev').innerHTML=imp.length?`<h2>Bulunanlar (${imp.length})</h2>`+imp.map((x,i)=>`<label class="card row" style="color:var(--ink);font-size:16px;font-weight:600;margin:8px 0"><input type="checkbox" checked data-i="${i}" style="width:24px;min-height:24px"> <span><b>${x.type==='sinav'?'Sınav':'Ödev'} · ${esc(x.ders)}</b> · ${esc(x.title)}<br><span class="mut">${esc(x.date)}${x.konu?' · '+esc(x.konu):''}</span></span></label>`).join('')+'<button id="impOk" class="grn">Seçilenleri takvime ekle</button>':'<p class="mut">Tarih bulunamadı.</p>';
-  const ok=$('impOk');if(ok)ok.onclick=()=>{$('impPrev').querySelectorAll('input:checked').forEach(c=>{const x=imp[+c.dataset.i];const dup=S.items.find(y=>y.ders===x.ders&&y.date===x.date&&y.type===x.type);if(dup){if(x.konu&&!dup.konu)dup.konu=x.konu;return}S.items.push({id:uid(),type:x.type==='odev'?'odev':'sinav',ders:DERSLER.includes(x.ders)?x.ders:DERSLER[0],title:x.title||'',konu:x.konu||'',date:x.date,done:false,source:x.src})});save();$('impPrev').innerHTML='';render();toast('Takvime eklendi, plan güncellendi')};
+  const ok=$('impOk');if(ok)ok.onclick=()=>{$('impPrev').querySelectorAll('input:checked').forEach(c=>{const x=imp[+c.dataset.i];const dup=S.items.find(y=>y.ders===x.ders&&y.date===x.date&&y.type===x.type);if(dup){if(x.konu&&!dup.konu)dup.konu=x.konu;return}S.items.push({id:uid(),type:x.type==='odev'?'odev':'sinav',ders:x.ders||DERSLER[0],title:x.title||'',konu:x.konu||'',date:x.date,done:false,source:x.src})});if(src==='Classroom')S.gcPending=[];save();$('impPrev').innerHTML='';render();toast('Takvime eklendi, plan güncellendi')};
 }
 $('impBtn').onclick=async()=>{
   const txt=$('impText').value.trim(),fs=[...$('impImg').files];
@@ -1035,12 +1040,13 @@ function loadGis(){return new Promise((res,rej)=>{if(window.google?.accounts?.oa
 async function gget(tok,url){const r=await fetch('https://classroom.googleapis.com/v1/'+url,{headers:{Authorization:'Bearer '+tok}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Classroom hatası '+r.status);return j}
 async function classroomExams(texts){
   if(!texts.length)return[];
-  const r=await llm([{role:'system',content:SYS},{role:'user',content:`Bugünün tarihi ${today()}. Aşağıda Google Classroom duyuruları ve ödev açıklamaları var. Sadece SINAVLARI (yazılı, quiz, deneme vb.) tarih ve konularıyla çıkar. ${EXTRACT}\n\n${texts.join('\n---\n').slice(0,15000)}`}]);
+  const r=await llm([{role:'system',content:SYS},{role:'user',content:`Bugünün tarihi ${today()}. Aşağıda Google Classroom duyuruları ve ödev açıklamaları var. Sadece SINAVLARI (yazılı, quiz, deneme vb.) tarih ve konularıyla çıkar. Her metnin başında [kurs adı → ders] yazıyor; ders olarak oktan sonraki adı kullan. ${EXTRACT}\n\n${texts.join('\n---\n').slice(0,15000)}`}]);
   return (r.items||[]).filter(x=>x.type==='sinav');
 }
 const GC_SCOPES='https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly https://www.googleapis.com/auth/classroom.announcements.readonly';
 const gcRedirect=()=>location.origin+location.pathname;
 $('gcBtn').onclick=()=>{
+  const br=$('gcBr').value.trim();if(br||S.profile.gcBridge){if(br)S.profile.gcBridge=br;save();bridgeSync(false);return}
   if(DEMO){$('gcMsg').textContent='Demo: örnek Classroom duyuruları okunuyor…';mock([{content:'duyurusundaki'}]).then(r=>{showImport(r.items,'Classroom');$('gcMsg').textContent='Demo: örnek veri'});return}
   const cid=(S.profile.clientId||'').trim();if(!/\.apps\.googleusercontent\.com$/.test(cid)){toast('Ayarlar\'daki Client ID ...apps.googleusercontent.com ile bitmeli');go('ayar');return}
   const st=uid();try{localStorage.setItem('cinar_gc',JSON.stringify({st,t:Date.now()}))}catch(e){}
@@ -1421,6 +1427,43 @@ $('tutNext').onclick=()=>{const n=tutSteps().length;if(tutI<n-1){tutI++;drawTut(
 $('tutSkip').onclick=()=>{$('tut').classList.add('hide');if(!S.tutDone){S.tutDone=true;save()}};
 $('tutBtn').onclick=openTut;$('tutBtn2').onclick=openTut;
 
+
+/* ================= CLASSROOM KÖPRÜSÜ (Apps Script) ================= */
+S.gcSeen=S.gcSeen||{};S.gcPending=S.gcPending||[];
+function mapDers(n){const s=String(n||'').toLocaleLowerCase('tr');
+  const M=[['matemat','Matematik'],['fen','Fen Bilimleri'],['türkçe','Türkçe'],['turkce','Türkçe'],['sosyal','Sosyal Bilgiler'],['english','İngilizce'],['ingiliz','İngilizce'],['din kült','Din Kültürü'],['deutsch','Almanca'],['almanca','Almanca'],['bilişim','Bilişim'],['bilisim','Bilişim']];
+  for(const [k,v] of M)if(s.includes(k))return v;
+  return String(n||'').replace(/^\s*5\s*[-\/.]?\s*[A-Za-zÇĞİÖŞÜ]?\s*[-\/]?\s*/,'').trim()||String(n||'')}
+let gcBusy=false;
+async function bridgeSync(auto){
+  const url=S.profile.gcBridge;if(!url||gcBusy)return;gcBusy=true;const msg=m=>{const e=$('gcMsg');if(e)e.textContent=m};
+  try{
+    if(!auto)msg('Classroom okunuyor (10-30 sn sürebilir)…');
+    let data;
+    if(DEMO){await new Promise(r=>setTimeout(r,600));data={courses:[{name:'5-B MATEMATİK',work:[{id:'dw1',title:'Kesirler çalışma kâğıdı 3',due:addDays(today(),2),state:'CREATED',updated:new Date().toISOString(),desc:''}],ann:[{id:'da1',text:'Sevgili öğrenciler, 2. yazılımız 8 Ocak Perşembe. Konular: kesirlerle toplama-çıkarma, ondalık gösterim.',updated:new Date().toISOString()}]},{name:'5B DEUTSCH',work:[{id:'dw2',title:'Wortschatz Lektion 4',due:addDays(today(),3),state:'',updated:new Date().toISOString(),desc:''}],ann:[]}]}}
+    else{const r=await fetch(url,{redirect:'follow'});data=await r.json()}
+    if(data.error)throw new Error(data.error==='yetkisiz'?'Adresin sonundaki ?k= anahtarı script\'teki KEY ile aynı değil.':data.error);
+    let n=0,u=0;const texts=[];
+    for(const c of data.courses||[]){const ders=mapDers(c.name);
+      for(const w of c.work||[]){
+        if(w.due){const id='gc-'+w.id,done=['TURNED_IN','RETURNED'].includes(w.state),ex=S.items.find(i=>i.id===id);
+          if(ex){if(ex.title!==w.title||ex.date!==w.due||(done&&!ex.done)){Object.assign(ex,{title:w.title,date:w.due,done:ex.done||done});u++}}
+          else if(w.due>=addDays(today(),-7)){S.items.push({id,type:'odev',ders,title:w.title,konu:'',date:w.due,done,source:'Classroom',link:w.link||''});n++}}
+        const sk='w'+w.id+w.updated;if(w.desc&&!S.gcSeen[sk]){texts.push(`[${c.name} → ${ders}] ÖDEV: ${w.title}\n${w.desc}`);S.gcSeen[sk]=1}}
+      for(const a of c.ann||[]){const sk='a'+a.id+a.updated;if(!S.gcSeen[sk]){texts.push(`[${c.name} → ${ders}] DUYURU (${(a.updated||'').slice(0,10)}): ${a.text}`);S.gcSeen[sk]=1}}}
+    S.gcLast=Date.now();save();render();
+    let ex=[];
+    if(texts.length&&S.profile.apiKey){if(!auto)msg(`${n} yeni ödev. ${texts.length} yeni duyuru/açıklamadan sınavlar okunuyor…`);
+      try{ex=(await classroomExams(texts)).filter(x=>!S.items.some(y=>y.type==='sinav'&&y.ders===x.ders&&y.date===x.date))}catch(e){}}
+    if(ex.length){S.gcPending=[...S.gcPending,...ex];save()}
+    const sum=`✓ Classroom: ${n} yeni ödev, ${u} güncelleme${ex.length?`, ${ex.length} yeni sınav onayını bekliyor`:''}.`;
+    msg(sum);if(!auto||ex.length)toast(sum,'pts');
+    if(mode==='veli'&&S.gcPending.length)showImport(S.gcPending,'Classroom');
+    render();
+  }catch(e){msg('Köprü hatası: '+e.message)}
+  gcBusy=false;
+}
+
 /* ---------- demo seed ---------- */
 if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.schedule={1:['Türkçe','Matematik','İngilizce'],2:['Fen Bilimleri','Sosyal Bilgiler','Türkçe'],3:['Matematik','Din Kültürü','İngilizce'],4:['Türkçe','Fen Bilimleri','Matematik'],5:['Sosyal Bilgiler','İngilizce','Matematik'],6:[],0:[]};S.reads=[{id:'rb1',title:'Küçük Prens',total:112,read:46,done:false,start:addDays(d,-5)}];S.profile.apiKey='demo';S.veli.pin='1234';
   const mk=(n,arr,key)=>{const id='t'+uid();if(n.res)S.res[id]=n.res;return {id,no:n.no,konu:n.konu,qs:arr.map((x,i)=>({n:i+1,q:x[0],opts:x[1],ans:key?key[i]:'',img:''}))}};
@@ -1449,6 +1492,7 @@ if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.schedule={1:['Türkçe','Mat
 if(DEMO)document.querySelectorAll('.demoNote').forEach(e=>e.classList.remove('hide'));
 setMode('ogr');renderBookTests();natPost({type:'status'});
 if(!S.tutDone&&!isVeliDevQ())setTimeout(openTut,1200);
+if(S.profile.gcBridge&&(!S.gcLast||Date.now()-S.gcLast>4*3600e3))setTimeout(()=>bridgeSync(true),2500);
 gcReturn();
 const isVeliDev=()=>{try{return localStorage.getItem('cinar_role')==='veli'}catch(e){return false}};
 syncStart().finally(()=>{if(!isVeliDev()&&!S.logins[today()]){S.logins[today()]=1;save();setTimeout(()=>award(P.giris,'Günlük giriş, hoş geldin!'),300)}});
