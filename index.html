@@ -304,6 +304,12 @@ nav.veli button.on{background:var(--navy)}
     <label for="gcBr">Classroom köprü adresi (Apps Script web uygulaması, sonunda ?k=… ile)</label><input id="gcBr" placeholder="https://script.google.com/macros/s/…/exec?k=…" autocomplete="off">
     <div class="row" style="margin-top:10px"><button id="gcBtn">Classroom'u tara</button><span class="mut" id="gcMsg"></span></div>
     <p class="mut" id="gcLast" style="margin-bottom:0"></p>
+    <div id="gcAuto" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+      <b>Otomatik köprü (önerilen)</b>
+      <p class="mut" style="margin:4px 0">Çınar'ın okul hesabındaki Apps Script saatte bir Classroom'u okur ve aile hesabınıza (Supabase) gönderir. Önce Ayarlar → Telefon ↔ iPad eşitleme ile giriş yapılmış olmalı.</p>
+      <div class="row"><button class="sec" id="gcMake">Köprü kodunu oluştur</button><span class="mut" id="gcAutoMsg"></span></div>
+      <div id="gcCode"></div>
+    </div>
   </div>
   <div id="impPrev"></div>
   <h2>Elle ekle</h2>
@@ -1046,7 +1052,7 @@ async function classroomExams(texts){
 const GC_SCOPES='https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly https://www.googleapis.com/auth/classroom.announcements.readonly';
 const gcRedirect=()=>location.origin+location.pathname;
 $('gcBtn').onclick=()=>{
-  const br=$('gcBr').value.trim();if(br||S.profile.gcBridge){if(br)S.profile.gcBridge=br;save();bridgeSync(false);return}
+  const br=$('gcBr').value.trim();if(sbUid||br||S.profile.gcBridge){if(br)S.profile.gcBridge=br;save();bridgeSync(false);return}
   if(DEMO){$('gcMsg').textContent='Demo: örnek Classroom duyuruları okunuyor…';mock([{content:'duyurusundaki'}]).then(r=>{showImport(r.items,'Classroom');$('gcMsg').textContent='Demo: örnek veri'});return}
   const cid=(S.profile.clientId||'').trim();if(!/\.apps\.googleusercontent\.com$/.test(cid)){toast('Ayarlar\'daki Client ID ...apps.googleusercontent.com ile bitmeli');go('ayar');return}
   const st=uid();try{localStorage.setItem('cinar_gc',JSON.stringify({st,t:Date.now()}))}catch(e){}
@@ -1161,6 +1167,7 @@ async function syncStart(){
     sbUid=session.user.id;syMsg('Bağlanıyor…');
     chan=c.channel('fam-'+sbUid).on('broadcast',{event:'changed'},()=>syncNow()).subscribe();
     await syncNow();
+    if(!S.gcLast||Date.now()-S.gcLast>3600e3)setTimeout(()=>bridgeSync(true),1500);
     setInterval(()=>{if(!document.hidden)syncNow()},30000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
   }catch(e){syMsg(e.message)}
@@ -1436,11 +1443,14 @@ function mapDers(n){const s=String(n||'').toLocaleLowerCase('tr');
   return String(n||'').replace(/^\s*5\s*[-\/.]?\s*[A-Za-zÇĞİÖŞÜ]?\s*[-\/]?\s*/,'').trim()||String(n||'')}
 let gcBusy=false;
 async function bridgeSync(auto){
-  const url=S.profile.gcBridge;if(!url||gcBusy)return;gcBusy=true;const msg=m=>{const e=$('gcMsg');if(e)e.textContent=m};
+  const url=S.profile.gcBridge;if((!url&&!sbUid&&!DEMO)||gcBusy)return;gcBusy=true;const msg=m=>{const e=$('gcMsg');if(e)e.textContent=m};
   try{
     if(!auto)msg('Classroom okunuyor (10-30 sn sürebilir)…');
     let data;
     if(DEMO){await new Promise(r=>setTimeout(r,600));data={courses:[{name:'5-B MATEMATİK',work:[{id:'dw1',title:'Kesirler çalışma kâğıdı 3',due:addDays(today(),2),state:'CREATED',updated:new Date().toISOString(),desc:''}],ann:[{id:'da1',text:'Sevgili öğrenciler, 2. yazılımız 8 Ocak Perşembe. Konular: kesirlerle toplama-çıkarma, ondalık gösterim.',updated:new Date().toISOString()}]},{name:'5B DEUTSCH',work:[{id:'dw2',title:'Wortschatz Lektion 4',due:addDays(today(),3),state:'',updated:new Date().toISOString(),desc:''}],ann:[]}]}}
+    else if(sbUid){const {data:row,error}=await sb.from('classroom_inbox').select('data,updated_at').maybeSingle();if(error)throw error;
+      if(!row){if(!auto)msg('Supabase kutusu henüz boş: Apps Script\'te kur işlevini çalıştırdın mı?');gcBusy=false;return}
+      if(auto&&S.gcInboxAt===row.updated_at){gcBusy=false;return}S.gcInboxAt=row.updated_at;data=row.data}
     else{const r=await fetch(url,{redirect:'follow'});data=await r.json()}
     if(data.error)throw new Error(data.error==='yetkisiz'?'Adresin sonundaki ?k= anahtarı script\'teki KEY ile aynı değil.':data.error);
     let n=0,u=0;const texts=[];
@@ -1463,6 +1473,78 @@ async function bridgeSync(auto){
   }catch(e){msg('Köprü hatası: '+e.message)}
   gcBusy=false;
 }
+
+
+/* --- otomatik köprü kodu (Supabase'e gönderen Apps Script) --- */
+function bridgeScript(url,anon,secret){return `// Çınar Çalışıyor – otomatik Classroom köprüsü (salt okunur)
+// Kurulum: bu kodu Kod.gs'ye yapıştır, kaydet, üstten "kur" işlevini seçip Çalıştır.
+const SUPA_URL = '${url}';
+const ANON = '${anon}';
+const SECRET = '${secret}';
+
+function kur() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('push').timeBased().everyHours(1).create();
+  push();
+}
+
+function push() {
+  const r = UrlFetchApp.fetch(SUPA_URL + '/rest/v1/rpc/push_classroom', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { apikey: ANON, Authorization: 'Bearer ' + ANON },
+    payload: JSON.stringify({ p_secret: SECRET, p_data: collect() })
+  });
+  Logger.log(r.getResponseCode() + ' ' + r.getContentText().slice(0, 300));
+}
+
+function collect() {
+  const since = new Date(Date.now() - 45 * 864e5).toISOString();
+  const res = { at: new Date().toISOString(), courses: [] };
+  const cs = Classroom.Courses.list({ studentId: 'me', courseStates: ['ACTIVE'], pageSize: 50 }).courses || [];
+  cs.forEach(function (c) {
+    const o = { id: c.id, name: c.name, work: [], ann: [] }, subs = {};
+    try { (Classroom.Courses.CourseWork.StudentSubmissions.list(c.id, '-', { userId: 'me', pageSize: 100 }).studentSubmissions || []).forEach(function (s) { subs[s.courseWorkId] = s.state; }); } catch (x) {}
+    try { (Classroom.Courses.CourseWork.list(c.id, { pageSize: 40, orderBy: 'updateTime desc' }).courseWork || []).forEach(function (w) {
+      const due = w.dueDate ? [w.dueDate.year, ('0' + w.dueDate.month).slice(-2), ('0' + w.dueDate.day).slice(-2)].join('-') : null;
+      if ((w.updateTime || '') < since && !(due && due >= since.slice(0, 10))) return;
+      o.work.push({ id: w.id, title: w.title || '', desc: (w.description || '').slice(0, 800), due: due, state: subs[w.id] || '', link: w.alternateLink || '', updated: w.updateTime || '' });
+    }); } catch (x) {}
+    try { (Classroom.Courses.Announcements.list(c.id, { pageSize: 20, orderBy: 'updateTime desc' }).announcements || []).forEach(function (a) {
+      if ((a.updateTime || '') >= since) o.ann.push({ id: a.id, text: (a.text || '').slice(0, 1500), updated: a.updateTime || '' });
+    }); } catch (x) {}
+    if (o.work.length || o.ann.length) res.courses.push(o);
+  });
+  return res;
+}`}
+const MANIFEST=`{
+  "timeZone": "Europe/Istanbul",
+  "dependencies": {
+    "enabledAdvancedServices": [
+      { "userSymbol": "Classroom", "version": "v1", "serviceId": "classroom" }
+    ]
+  },
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/classroom.courses.readonly",
+    "https://www.googleapis.com/auth/classroom.coursework.me.readonly",
+    "https://www.googleapis.com/auth/classroom.announcements.readonly",
+    "https://www.googleapis.com/auth/script.external_request",
+    "https://www.googleapis.com/auth/script.scriptapp"
+  ],
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8"
+}`;
+function copyBtn(id,text){const b=$(id);if(!b)return;b.onclick=async()=>{try{await navigator.clipboard.writeText(text);b.textContent='✓ Kopyalandı'}catch(e){const ta=b.parentElement.querySelector('textarea');if(ta){ta.select();toast('Seçili; Kopyala’ya bas')}}}}
+$('gcMake').onclick=async()=>{
+  const m=t=>$('gcAutoMsg').textContent=t;
+  if(DEMO){m('Demo sürümünde kapalı');return}
+  if(!sbUid){m('Önce Ayarlar → eşitleme ile giriş yap');return}
+  try{m('Hazırlanıyor…');let {data:k}=await sb.from('bridge_keys').select('secret').maybeSingle();
+    if(!k){const secret=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');const {error}=await sb.from('bridge_keys').insert({secret});if(error)throw error;k={secret}}
+    const c=syCfg(),code=bridgeScript(c.url,c.key,k.secret);
+    $('gcCode').innerHTML=`<ol style="padding-left:20px"><li><b>appsscript.json</b> içeriğini sil, şunu yapıştır, kaydet:<textarea readonly rows="6" style="font:13px monospace;margin-top:6px">${esc(MANIFEST)}</textarea><button class="sec" id="cpMan">Kopyala</button></li><li style="margin-top:10px"><b>Kod.gs</b> içeriğini sil, şunu yapıştır, kaydet:<textarea readonly rows="8" style="font:13px monospace;margin-top:6px">${esc(code)}</textarea><button class="sec" id="cpCode">Kopyala</button></li><li style="margin-top:10px">Üstten <b>kur</b> işlevini seç → <b>Çalıştır</b> → Çınar'ın hesabıyla izin ver. Yürütme günlüğünde <code>200 "ok"</code> görünmeli.</li><li>Burada <b>Classroom'u tara</b>'ya bas.</li></ol><p class="mut">Bu kod aile hesabınıza özel bir anahtar içeriyor, kimseyle paylaşma.</p>`;
+    copyBtn('cpMan',MANIFEST);copyBtn('cpCode',code);m('');
+  }catch(e){m('Hata: '+(e.message||e)+' (schema.sql’deki yeni bölümü çalıştırdın mı?)')}
+};
 
 /* ---------- demo seed ---------- */
 if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.schedule={1:['Türkçe','Matematik','İngilizce'],2:['Fen Bilimleri','Sosyal Bilgiler','Türkçe'],3:['Matematik','Din Kültürü','İngilizce'],4:['Türkçe','Fen Bilimleri','Matematik'],5:['Sosyal Bilgiler','İngilizce','Matematik'],6:[],0:[]};S.reads=[{id:'rb1',title:'Küçük Prens',total:112,read:46,done:false,start:addDays(d,-5)}];S.profile.apiKey='demo';S.veli.pin='1234';
