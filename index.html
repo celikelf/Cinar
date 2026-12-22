@@ -127,6 +127,10 @@ nav.veli button.on{background:var(--navy)}
   <div id="activeScreen"></div>
   <div id="examPrompt"></div>
   <div id="packCards"></div>
+  <div class="row sb" style="margin-top:6px"><h2 style="margin-bottom:0">✅ Günlük kontrol listesi</h2><button class="sec" id="tutBtn">❓ Nasıl oynanır?</button></div>
+  <div id="checkList"></div>
+  <h2>📖 Kitap okuma</h2>
+  <div id="readCard"></div>
   <h2>Bugünün görevleri</h2>
   <div id="dayBonus"></div>
   <div id="plan"></div>
@@ -234,6 +238,7 @@ nav.veli button.on{background:var(--navy)}
       <div><div class="big" style="color:var(--o)" id="pCoin">0</div><div class="mut">🪙 harcanabilir coin</div></div>
     </div>
   </div>
+  <button class="sec" id="tutBtn2" style="width:100%">❓ Nasıl oynanır? XP, kartlar ve ödüller</button>
   <h2>Ödül mağazası</h2>
   <p class="mut" id="capNote"></p>
   <div id="myReq"></div>
@@ -310,6 +315,12 @@ nav.veli button.on{background:var(--navy)}
     <label for="iKonu">Konular (virgülle)</label><input id="iKonu" placeholder="Örn. kesirler, ondalık gösterim">
     <div class="row" style="margin-top:12px"><button id="addItem">Ekle</button></div>
   </div>
+  <h2>Haftalık ders programı</h2>
+  <div class="card"><p class="mut" style="margin-top:0">Her güne o gün olan dersleri işaretle. Günlük kontrol listesi ve günün testi buna göre hazırlanır.</p><div id="schedEd"></div>
+    <div class="row" style="margin-top:10px"><input id="exDers" placeholder="Listede olmayan ders (ör. Bilişim)" style="flex:1"><button class="sec" id="exAdd">Ders ekle</button></div></div>
+  <h2>Online ödev ortamları</h2>
+  <div class="card"><p class="mut" style="margin-top:0">Çınar her gün bunları kontrol etmeli. Kontrol listesine madde olarak girer.</p><div id="platEd" class="row"></div>
+    <div class="row" style="margin-top:10px"><input id="plIn" placeholder="Ör. Bilfen Akademi" style="flex:1"><button class="sec" id="plAdd">Ekle</button></div></div>
   <h2>Aylık takvim</h2>
   <div id="vCal"></div>
   <h2>Sınavlar, ödevler ve eşleşen testler</h2>
@@ -437,6 +448,20 @@ nav.veli button.on{background:var(--navy)}
 <div id="lvlUp" class="ov hide"><div class="card pop"><div id="luEm" style="display:flex;justify-content:center"></div><h2 style="margin:10px 0 6px">KART YÜKSELTMESİ!</h2><p id="luTx"></p><button id="luOk" class="gold">Devam!</button></div></div>
 <div id="pinOv" class="ov hide"><div class="card pop"><h2 style="margin:0 0 6px" id="pinTitle">Veli girişi</h2><p class="mut" id="pinMsg">PIN'i gir</p><input id="pinIn" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div class="row" style="justify-content:center;margin-top:12px"><button id="pinOk">Giriş</button><button class="sec" id="pinCancel">Vazgeç</button></div></div></div>
 <div id="imgOv" class="ov hide"><img id="imgBig" alt="Kitap sayfası"><button id="imgClose" style="margin-top:12px">Kapat</button></div>
+<style>
+#tut .card{max-width:560px;text-align:left;max-height:88vh;overflow:auto}
+#tut h2{margin:4px 0 8px}
+.tdots{display:flex;gap:6px;justify-content:center;margin:10px 0}.tdots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.tdots i.on{background:#22c55e}
+.lvrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.sw{width:30px;height:40px;border-radius:5px 5px 12px 12px}
+.ck2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.ck2 .ck{width:34px;height:34px;border-radius:10px;border:3px solid var(--g);background:transparent;padding:0;min-height:0;box-shadow:none;color:#fff;font-size:18px}
+.ck2.on .ck{background:var(--g)}.ck2.on span.tx{opacity:.6;text-decoration:line-through}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:none;padding:6px 12px;min-height:38px;border-radius:99px;font-size:14px}
+.chip.on{color:#fff;border-color:transparent}
+.sday{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+</style>
+<div id="tut" class="ov hide"><div class="card pop"><div id="tutBody"></div><div class="tdots" id="tutDots"></div><div class="row sb"><button class="sec" id="tutPrev">← Geri</button><button class="sec" id="tutSkip">Kapat</button><button class="grn" id="tutNext">İleri →</button></div></div></div>
 <div id="toast" class="hide"></div>
 <nav id="nav"></nav>
 
@@ -461,7 +486,7 @@ async function loadMedia(){
   const bg=S.bgData||'';if(bg!==bgId){bgId=bg;document.body.classList.toggle('hasbg',!!bg);if(bg)document.body.style.setProperty('--bgimg',`url("${bg}")`)}
 }
 const TIER={bronz:{c:'#c47a3a',xp:15,ad:'Bronz'},gumus:{c:'#9aa6b8',xp:30,ad:'Gümüş'},altin:{c:'#f2b600',xp:90,ad:'Altın'},platin:{c:'#7fd3ff',xp:300,ad:'Platin'}};
-const P={giris:10,dk:1,planTam:30,testDogru:5,testTam:25,kitapDogru:4,kitapTam:25,tekrar:5,ozet:10,pkTam:200,pkBir:100,pkDogru:3,pkOzet:15};
+const P={chk:3,chkAll:20,sayfa:3,maxSayfa:80,kitapBitir:50,tut:10,giris:10,dk:1,planTam:30,testDogru:5,testTam:25,kitapDogru:4,kitapTam:25,tekrar:5,ozet:10,pkTam:200,pkBir:100,pkDogru:3,pkOzet:15};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -559,14 +584,14 @@ function buildPlan(day){
       t.push({id:`sinav-${it.id}-${day}`,kind:'Sınav hazırlık',c:col(it.ders),title:`${it.ders}: ${a}`,sub:`${it.title} · ${d} gün kaldı${extra.sub2?' · '+extra.sub2:''}`,min:d<=2?25:20,pr:1.5+d/2,act,ders:it.ders,konu,...extra});
     }
   }
-  const rest=allTests().filter(x=>ready(x.t)&&!R(x.t)&&!used.has(x.t.id)).sort((a,b)=>a.b.tests.filter(t=>R(t)).length/a.b.tests.length-b.b.tests.filter(t=>R(t)).length/b.b.tests.length||a.t.no-b.t.no);
-  if(rest.length){const x=rest[off%rest.length];t.push({id:`kitap-${x.t.id}-${day}`,kind:'Kitap testi',c:col(x.b.ders),title:`${x.b.ders}: ${x.t.konu} · Test ${x.t.no}`,sub:`${x.b.ad} · ${x.t.qs.length} soru`,min:Math.max(15,Math.round(x.t.qs.length*1.5)),pr:6,act:'kitap',book:x.b.id,test:x.t.id})}
+  {const dt=dailyTest(day,off,used,t);if(dt)t.push(dt)}
+  t.push({id:`oku-${day}`,kind:'Kitap okuma',c:'#0fb5ae',title:'Kitap oku: en az 20 dakika',sub:`Her sayfa +${P.sayfa} XP`,min:20,pr:1.15,act:'okuma',must:true});
   for(const pk of (S.packs||[]).filter(p=>p.status==='gonderildi')){const ex=S.items.find(i=>i.id===pk.examId);if(ex&&ex.date<day)continue;const lt=pk.tests[pk.tests.length-1];
     if(!pk.read)t.push({id:`pko-${pk.id}-${day}`,kind:'Sınav paketi',c:col(pk.ders),title:`${pk.ders}: ${pk.title} özetini oku`,sub:'Renkli kutulara dikkat!',min:25,pr:.8,act:'paket',pack:pk.id});
     else if(lt&&!lt.res)t.push({id:`pkt-${pk.id}-${day}`,kind:'Sınav paketi',c:col(pk.ders),title:`${pk.ders}: 20 soruluk deneme sınavı`,sub:`${pk.title} · hatasız +${P.pkTam} XP`,min:35,pr:.9,act:'paket',pack:pk.id})}
   t.sort((a,b)=>a.pr-b.pr);
   const out=[];let sum=0;
-  for(const x of t){if(out.length&&sum+x.min>S.profile.minutes)continue;out.push(x);sum+=x.min}
+  for(const x of t){if(!x.must&&out.length&&sum+x.min>S.profile.minutes)continue;out.push(x);sum+=x.min}
   return {tasks:out,total:sum,skipped:t.length-out.length};
 }
 
@@ -606,6 +631,7 @@ function render(){
   if(S.notices.length){$('notices').innerHTML=`<div class="card notice"><b>📣 Velinden haber var!</b>${S.notices.map(n=>`<div>${esc(n)}</div>`).join('')}<button class="gold" id="ntOk" style="margin-top:8px">Süper!</button></div>`;$('ntOk').onclick=()=>{S.notices=[];save();confetti(70);render()}}else $('notices').innerHTML='';
   renderActive();
 
+  renderChecks();renderRead();
   const aps=(S.packs||[]).filter(p=>p.status==='gonderildi');
   $('packCards').innerHTML=aps.map(p=>{const lt=p.tests[p.tests.length-1];return `<div class="card" style="background:${col(p.ders)};color:#fff;border:0"><b style="font-size:19px">🎯 Sınav paketi: ${esc(p.ders)} · ${esc(p.title)}</b><div style="opacity:.95">${p.read?(lt&&!lt.res?'Özeti okudun. Sıra 20 soruluk denemede!':'Deneme bitti, sonuçlarına bak.'):'Velin senin için konu özeti ve deneme sınavı hazırladı.'}</div><button class="gold" data-pko="${p.id}" style="margin-top:8px">Aç</button></div>`}).join('');
   $('packCards').querySelectorAll('[data-pko]').forEach(b=>b.onclick=()=>{pkOpen=b.dataset.pko;go('calis');seg('H')});
@@ -648,7 +674,7 @@ function render(){
     return `<div class="item" style="background:${bg}"><div class="ic">${esc(r.ic)}</div><b>${esc(r.name)}</b><div>${r.mins?r.mins+' dk · ':''}${r.cost} 🪙</div>${r.dev==='iPad'&&r.mins?'<div style="font-size:13px;opacity:.9">🔓 Onaylanınca iPad\'de kendiliğinden açılır</div>':r.dev?`<div style="font-size:13px;opacity:.9">${esc(r.dev)}: velin açar</div>`:''}<div class="bar" style="background:rgba(255,255,255,.3)"><i style="width:${Math.min(100,Math.round(c/r.cost*100))}%;background:#fff"></i></div><button data-buy="${r.id}" ${can?'':'disabled'}>${c<r.cost?`${r.cost-c} 🪙 eksik`:r.mins&&used+r.mins>cap?'Bugünkü limit doldu':'İste'}</button></div>`}).join('');
   $('shop').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy,b));
   $('badgeList').innerHTML=BADGES.map(b=>{const tr=TIER[b.t];return `<div class="badge ${S.badges[b.id]?'':'lock'}" style="border-color:${tr.c}"><div class="bi">${b.em}</div><b>${esc(b.ad)}</b><div class="pill" style="background:${tr.c};color:#fff;margin:4px 0">${tr.ad} · ${tr.xp} XP</div><div class="mut">${esc(b.ac)}</div></div>`}).join('');
-  $('rules').innerHTML=[['Her gün uygulamaya gir',P.giris],['Çalıştığın her dakika',P.dk],['Günün tüm görevlerini bitir',P.planTam],['Kitap testinde her doğru',P.kitapDogru],['Kitap testini hatasız bitir',P.kitapTam],['Yapay zekâ testinde her doğru',P.testDogru],['Tekrar sorusunu doğru yap',P.tekrar],['Konu özeti çalış',P.ozet],['Sınav paketi özetini oku',P.pkOzet],['Sınav paketi denemesi hatasız',P.pkTam],['Sınav paketi denemesi 1 yanlış',P.pkBir],['Sınav paketi denemesi her doğru (2+ yanlışta)',P.pkDogru],['Kupa','15 / 30 / 90 / 300'],['Sınav notu','not ÷ 4'],['Sınavdan 85+','+25'],['Sınavdan 100','+100 ekstra']].map(r=>`<div class="rw" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${r[0]}</span><b style="color:var(--b)">${typeof r[1]==='number'?'+'+r[1]:r[1]} XP</b></div>`).join('')+'<p class="mut" style="margin-bottom:0">Kazandığın her XP aynı zamanda 1 🪙 coin olur.</p>';
+  $('rules').innerHTML=[['Her gün uygulamaya gir',P.giris],['Çalıştığın her dakika',P.dk],['Günün tüm görevlerini bitir',P.planTam],['Kitap testinde her doğru',P.kitapDogru],['Kitap testini hatasız bitir',P.kitapTam],['Yapay zekâ testinde her doğru',P.testDogru],['Tekrar sorusunu doğru yap',P.tekrar],['Günlük kontrol listesinde her madde',P.chk],['Kontrol listesinin tamamı',P.chkAll],['Okuduğun her sayfa',P.sayfa],['Bir kitabı bitir',P.kitapBitir],['Konu özeti çalış',P.ozet],['Sınav paketi özetini oku',P.pkOzet],['Sınav paketi denemesi hatasız',P.pkTam],['Sınav paketi denemesi 1 yanlış',P.pkBir],['Sınav paketi denemesi her doğru (2+ yanlışta)',P.pkDogru],['Kupa','15 / 30 / 90 / 300'],['Sınav notu','not ÷ 4'],['Sınavdan 85+','+25'],['Sınavdan 100','+100 ekstra']].map(r=>`<div class="rw" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${r[0]}</span><b style="color:var(--b)">${typeof r[1]==='number'?'+'+r[1]:r[1]} XP</b></div>`).join('')+'<p class="mut" style="margin-bottom:0">Kazandığın her XP aynı zamanda 1 🪙 coin olur.</p>';
   $('histList').innerHTML=S.pts.hist.slice(0,15).map(h=>`<div class="rw card" style="padding:10px 14px;margin:6px 0"><span>${esc(h.why)} <span class="mut">${esc(h.d)}</span></span><b style="color:${h.n>0?'var(--g)':'var(--bad)'}">${h.n>0?'+':''}${h.n}</b></div>`).join('')||'<p class="mut">Henüz XP yok.</p>';
 }
 const screenUsed=d=>S.screen.filter(r=>r.date===d&&r.status!=='red').reduce((a,r)=>a+(r.mins||0),0);
@@ -687,6 +713,7 @@ function startTask(t){
   if(t.act==='test'){go('calis');seg('T');$('tDers').value=t.ders;$('tKonu').value=(t.konu||'').split(',')[0];$('tLvl').value='karışık';return}
   if(t.act==='ozet'){go('calis');seg('O');$('oDers').value=t.ders;$('oKonu').value=(t.konu||'').split(',')[0];return}
   if(t.act==='yanlis'){curTask=null;go('yanlis');startReview();return}
+  if(t.act==='okuma'){curTask=null;go('bugun');const c=$('readCard');c&&c.scrollIntoView({behavior:'smooth',block:'center'});const i=$('rdPages');i&&i.focus();return}
   if(t.act==='paket'){curTask=null;pkOpen=t.pack;go('calis');seg('H');return}
   if(t.act==='kitap'){go('calis');seg('K');openBT(t.book,t.test);return}
   curTask=null;openTimer(t);
@@ -864,7 +891,7 @@ function renderVeli(){
   $('vWarn').innerHTML=warn.length?warn.map(w=>`<div style="padding:4px 0">• ${esc(w)}</div>`).join(''):'<p class="mut">Her şey yolunda görünüyor.</p>';
   tickCd();
   /* books, calendar, rewards, settings */
-  renderVBooks();renderVItems();renderVH();$('avPrev').innerHTML=cardHTML(false);
+  renderVBooks();renderVItems();renderVH();renderSched();$('avPrev').innerHTML=cardHTML(false);
   $('capMin').value=S.veli.maxEkran;
   $('vRewards').innerHTML=S.rewards.map(r=>`<div class="card rw"><b>${esc(r.ic)} ${esc(r.name)}</b><div class="row"><span class="pill">${r.mins?r.mins+' dk':'ekran dışı'}${r.dev?' · '+esc(r.dev):''}</span><input type="number" min="10" step="10" value="${r.cost}" style="width:100px" data-cost="${r.id}" aria-label="Fiyat"><span class="mut">🪙</span><button class="sec" data-rdel="${r.id}">Sil</button></div></div>`).join('');
   $('vRewards').querySelectorAll('[data-cost]').forEach(i=>i.onchange=()=>{S.rewards.find(r=>r.id===i.dataset.cost).cost=Math.max(10,+i.value||10);save()});
@@ -1305,8 +1332,97 @@ function resultHTML(pk,lt){const r=lt.res,wr=lt.qs.length-r.ok;
   <details class="card"><summary><b>Tüm sorular ve cevapların</b></summary>${lt.qs.map((q,i)=>qHTML(q,i,{pick:r.picks[i],showAns:true})).join('')}</details>
   <button class="sec" id="pkAgainTab" style="width:100%;margin-bottom:10px">📘 Konu özetine dön</button>`}
 
+
+const isVeliDevQ=()=>{try{return localStorage.getItem('cinar_role')==='veli'}catch(e){return false}};
+/* ================= DERS PROGRAMI, KONTROL LİSTESİ, OKUMA, GÜNÜN TESTİ, EĞİTİM ================= */
+S.schedule=S.schedule||{1:[],2:[],3:[],4:[],5:[],6:[],0:[]};S.extraDers=S.extraDers||[];
+S.platforms=S.platforms||['Bilfen Akademi','Google Classroom','MEBİ'];S.checks=S.checks||{};S.chkBonus=S.chkBonus||{};
+S.reads=S.reads||[];S.readLog=S.readLog||{};
+const GUN=[[1,'Pzt'],[2,'Sal'],[3,'Çar'],[4,'Per'],[5,'Cum'],[6,'Cmt'],[0,'Paz']];
+const wd=d=>parse(d).getDay();
+const dersOf=d=>(S.schedule[wd(d)]||[]);
+function dailyTest(day,off,used,tasks){
+  const ex=S.items.filter(i=>i.type==='sinav'&&diff(day,i.date)>=1&&diff(day,i.date)<=14).sort((a,b)=>a.date<b.date?-1:1);
+  const covered=new Set(tasks.filter(x=>x.kind==='Sınav hazırlık').map(x=>x.ders));
+  const taught=dersOf(day).filter(d=>DERSLER.includes(d));
+  const weak=DERSLER.filter(d=>S.stats.all[d]).sort((a,b)=>S.stats.ok[a]/S.stats.all[a]-S.stats.ok[b]/S.stats.all[b]);
+  const cand=[...new Set([...taught.filter(d=>!covered.has(d)),...ex.map(e=>e.ders).filter(d=>!covered.has(d)),...weak,...ex.map(e=>e.ders),...taught,...DERSLER])];
+  const ders=cand[off%Math.max(1,Math.min(cand.length,taught.length||2))]||cand[0];if(!ders)return null;
+  const exam=ex.find(e=>e.ders===ders);
+  let L=allTests().filter(x=>x.b.ders===ders&&ready(x.t)&&!R(x.t)&&!used.has(x.t.id));
+  if(exam){const m=matchTests(exam).filter(x=>!used.has(x.t.id));if(m.length)L=m}
+  const why=exam?`${exam.title} için (${diff(day,exam.date)} gün)`:taught.includes(ders)?'Bugün işlenen dersi pekiştir':'Zayıf dersini güçlendir';
+  if(L.length){const x=L[0];used.add(x.t.id);return {id:`gt-${day}`,kind:'Günün testi',c:col(ders),title:`${ders}: ${x.t.konu} · Test ${x.t.no}`,sub:`${why} · ${x.b.ad}`,min:Math.max(15,Math.round(x.t.qs.length*1.5)),pr:1.2,act:'kitap',book:x.b.id,test:x.t.id,ders,must:true}}
+  const konu=exam&&exam.konu?exam.konu.split(',')[0].trim():'Son haftalarda işlenen konular (karma tekrar)';
+  return {id:`gt-${day}`,kind:'Günün testi',c:col(ders),title:`${ders}: 10 soruluk test`,sub:`${why} · ${konu}`,min:20,pr:1.2,act:'test',ders,konu,must:true};
+}
+function checklist(day){
+  const its=[],d=dersOf(day),tom=dersOf(addDays(day,1));
+  d.forEach(x=>its.push({k:'odev-'+x,t:`${x}: bugünün ödevini yaptım (ya da ödev yoktu)`,c:col(x)}));
+  S.platforms.forEach(p=>its.push({k:'pl-'+p,t:`${p}'ı kontrol ettim; online ödev varsa yaptım`,c:'#8b5cf6'}));
+  S.items.filter(i=>i.type==='odev'&&(!i.done||(S.checks[day]||{})['it-'+i.id])&&diff(day,i.date)>=0&&diff(day,i.date)<=2).forEach(i=>its.push({k:'it-'+i.id,t:`${i.ders}: ${i.title} (${diff(day,i.date)===0?'bugün':diff(day,i.date)===1?'yarın':'2 gün sonra'} teslim)`,c:col(i.ders),item:i.id}));
+  if(tom.length)its.push({k:'canta',t:`Yarının dersleri için çantamı hazırladım (${tom.join(', ')})`,c:'#ff7a1a'});
+  return its;
+}
+function renderChecks(){
+  const day=today(),its=checklist(day),st=S.checks[day]||{},n=its.filter(x=>st[x.k]).length;
+  if(!its.length){$('checkList').innerHTML='<div class="card mut">Velin ders programını ve online ortamları ekleyince burada günlük kontrol listen çıkacak.</div>';return}
+  $('checkList').innerHTML=`<div class="card"><div class="row sb"><b>${n}/${its.length} tamam</b><span class="pill" style="background:var(--y);color:#3a2a00">${S.chkBonus[day]?'✓ Liste bonusu alındı':`Hepsi: +${P.chkAll} XP`}</span></div><div class="bar" style="margin:8px 0"><i style="width:${Math.round(n/its.length*100)}%"></i></div>
+  ${its.map(x=>`<div class="ck2 ${st[x.k]?'on':''}"><button class="ck" data-ck2="${esc(x.k)}" aria-label="İşaretle" style="border-color:${x.c};${st[x.k]?'background:'+x.c:''}">${st[x.k]?'✓':''}</button><span class="tx">${esc(x.t)}</span><span class="mut">+${P.chk}</span></div>`).join('')}</div>`;
+  $('checkList').querySelectorAll('[data-ck2]').forEach(b=>b.onclick=()=>{const k=b.dataset.ck2,c=S.checks[day]=S.checks[day]||{},x=its.find(i=>i.k===k);
+    if(c[k]){delete c[k];award(-P.chk,'Kontrol geri alındı',true);if(x.item){const it=S.items.find(i=>i.id===x.item);if(it)it.done=false}}
+    else{c[k]=1;award(P.chk,'Kontrol listesi');if(x.item){const it=S.items.find(i=>i.id===x.item);if(it)it.done=true}
+      if(!S.chkBonus[day]&&its.every(i=>c[i.k])){S.chkBonus[day]=1;setTimeout(()=>award(P.chkAll,'Kontrol listesi tamam! ✅'),900)}}
+    save();render()});
+}
+function renderRead(){
+  const day=today(),bk=S.reads.find(b=>!b.done),todayP=Object.values(S.readLog[day]||{}).reduce((a,b)=>a+b,0);
+  const fin=S.reads.filter(b=>b.done);
+  if(!bk){$('readCard').innerHTML=`<div class="card"><b>Şu an hangi kitabı okuyorsun?</b><div class="grid"><div><label for="rdT">Kitap adı</label><input id="rdT" placeholder="Kitabın adı"></div><div><label for="rdN">Toplam sayfa</label><input id="rdN" type="number" min="10" inputmode="numeric" placeholder="Ör. 160"></div></div><div class="row" style="margin-top:10px"><button id="rdStart" style="background:#0fb5ae">Okumaya başla</button></div>${fin.length?`<p class="mut">Bitirdiğin kitaplar: ${fin.map(b=>esc(b.title)).join(', ')}</p>`:''}</div>`;
+    $('rdStart').onclick=()=>{const t=$('rdT').value.trim(),n=Math.round(+$('rdN').value);if(!t||!(n>0)){toast('Kitap adı ve sayfa sayısını yaz');return}S.reads.push({id:uid(),title:t,total:n,read:0,done:false,start:day});save();render()};return}
+  const pct=Math.min(100,Math.round(bk.read/bk.total*100));
+  $('readCard').innerHTML=`<div class="card" style="border-color:#0fb5ae"><div class="row sb"><b style="font-size:19px">📖 ${esc(bk.title)}</b><span class="mut">${bk.read}/${bk.total} sayfa</span></div><div class="bar" style="margin:8px 0"><i style="width:${pct}%;background:#0fb5ae"></i></div>
+  <div class="mut">Bugün ${todayP} sayfa okudun${todayP?` (+${Math.min(todayP,P.maxSayfa)*P.sayfa} XP)`:''}. Her sayfa +${P.sayfa} XP, kitabı bitirince +${P.kitapBitir} XP.</div>
+  <div class="row" style="margin-top:10px"><input id="rdPages" type="number" min="1" inputmode="numeric" placeholder="Bugün kaç sayfa?" style="width:170px"><button id="rdSave" style="background:#0fb5ae">Kaydet</button><button class="sec" id="rdDone">Kitabı bitirdim</button></div></div>`;
+  const add=n=>{const log=S.readLog[day]=S.readLog[day]||{},before=Object.values(log).reduce((a,b)=>a+b,0);log[bk.id]=(log[bk.id]||0)+n;bk.read=Math.min(bk.total,bk.read+n);
+    const counted=Math.max(0,Math.min(P.maxSayfa,before+n)-Math.min(P.maxSayfa,before));
+    const {tasks}=buildPlan(day),t=tasks.find(x=>x.id===`oku-${day}`);markDone(`oku-${day}`,t?t.min:20);
+    save();if(counted)award(counted*P.sayfa,`${n} sayfa okudun 📖`);else toast(`Kaydedildi. Günlük ${P.maxSayfa} sayfanın üstü XP vermiyor, ama okumaya devam!`);
+    if(bk.read>=bk.total)finishBook()};
+  const finishBook=()=>{bk.done=true;bk.end=day;save();setTimeout(()=>{award(P.kitapBitir,`"${bk.title}" bitti! 📚`);confetti(90)},900);render()};
+  $('rdSave').onclick=()=>{const n=Math.round(+$('rdPages').value);if(!(n>0)){toast('Kaç sayfa okuduğunu yaz');return}if(n>150){toast('Bir günde bu kadar çok mu? Sayıyı kontrol et');return}add(n);render()};
+  $('rdDone').onclick=()=>{if($('rdDone').dataset.c!=='1'){$('rdDone').dataset.c='1';$('rdDone').textContent='Emin misin?';return}finishBook()};
+}
+function renderSched(){
+  const all=[...DERSLER,...S.extraDers];
+  $('schedEd').innerHTML=GUN.map(([n,ad])=>`<div class="sday"><b>${ad}</b><div class="row" style="gap:6px">${all.map(d=>{const on=(S.schedule[n]||[]).includes(d);return `<button class="chip ${on?'on':''}" data-sd="${n}" data-dr="${esc(d)}" style="${on?'background:'+col(d):''}" aria-pressed="${on}">${esc(d)}</button>`}).join('')}</div></div>`).join('');
+  $('schedEd').querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{const n=b.dataset.sd,d=b.dataset.dr,a=S.schedule[n]=S.schedule[n]||[];const i=a.indexOf(d);if(i>=0)a.splice(i,1);else{a.push(d);a.sort((x,y)=>all.indexOf(x)-all.indexOf(y))}save();renderSched()});
+  $('platEd').innerHTML=S.platforms.map(p=>`<span class="chip on" style="background:#8b5cf6">${esc(p)} <button class="sec" data-pd="${esc(p)}" aria-label="${esc(p)} sil" style="min-height:0;padding:0 6px;border:0;color:#fff">✕</button></span>`).join('')||'<span class="mut">Henüz yok.</span>';
+  $('platEd').querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{S.platforms=S.platforms.filter(p=>p!==b.dataset.pd);save();renderSched()});
+}
+$('exAdd').onclick=()=>{const v=$('exDers').value.trim();if(!v)return;if(![...DERSLER,...S.extraDers].includes(v))S.extraDers.push(v);$('exDers').value='';save();renderSched()};
+$('plAdd').onclick=()=>{const v=$('plIn').value.trim();if(!v)return;if(!S.platforms.includes(v))S.platforms.push(v);$('plIn').value='';save();renderSched()};
+
+/* --- eğitim turu --- */
+let tutI=0;
+function tutSteps(){const nm=S.profile.name||'Çınar';const rw=S.rewards.slice(0,5);
+  return [
+  `<div style="text-align:center"><div style="display:flex;justify-content:center">${cardHTML(true)}</div><h2>Hoş geldin ${esc(nm)}! ⚽</h2><p>Bu senin oyuncu kartın. Çalıştıkça <b>XP</b> kazanırsın, kartın yükselir ve <b>coin</b>'lerle ödül alırsın. Hadi nasıl çalıştığına bakalım.</p></div>`,
+  `<h2>📅 Her gün maç günü</h2><p><b>Bugün</b> ekranında üç şey var:</p><ul><li><b>✅ Kontrol listesi:</b> Bugünkü derslerin ödevleri, online ödev ortamları (${esc(S.platforms.join(', ')||'Bilfen Akademi vb.')}), yarının çantası. Her madde <b>+${P.chk} XP</b>, hepsi bitince <b>+${P.chkAll} XP</b>.</li><li><b>📖 Kitap okuma:</b> Her gün oku, okuduğun her sayfa <b>+${P.sayfa} XP</b>. Kitabı bitirince <b>+${P.kitapBitir} XP</b>.</li><li><b>Bugünün görevleri:</b> Ödevler, <b>günün testi</b>, sınav hazırlığı ve tekrar. Görevi bitirince dakika başına <b>+${P.dk} XP</b>, hepsi bitince <b>+${P.planTam} XP</b>.</li></ul>`,
+  `<h2>⭐ Ne yaparsan ne kazanırsın?</h2>${[['Uygulamaya her gün gir',P.giris],['Kontrol listesi maddesi',P.chk],['Okuduğun her sayfa',P.sayfa],['Kitap testinde her doğru',P.kitapDogru],['Kitap testi hatasız',P.kitapTam],['Yapay zekâ testinde her doğru',P.testDogru],['Tekrar sorusunu doğru yap',P.tekrar],['Sınav paketi özeti',P.pkOzet],['Sınav paketi denemesi hatasız',P.pkTam],['Sınav paketi 1 yanlış',P.pkBir],['Sınavdan 85 ve üstü','not÷4 +25'],['Sınavdan 100','not÷4 +25 +100']].map(r=>`<div class="rw" style="padding:5px 0;border-bottom:1px solid var(--line)"><span>${r[0]}</span><b style="color:var(--b)">${typeof r[1]==='number'?'+'+r[1]:r[1]} XP</b></div>`).join('')}<p class="mut">Sınav notunu sen girersin, velin onaylayınca XP gelir.</p>`,
+  `<h2>🃏 Kart seviyeleri</h2><p>XP'n arttıkça kartın yükselir ve genel puanın 55'ten 99'a çıkar. Karttaki ders puanları testlerdeki başarından gelir.</p>${LV.map((l,i)=>`<div class="lvrow"><span class="sw" style="background:${l[4]}"></span><span><b>${l[2]} ${esc(l[1])}</b> <span class="mut">· ${l[3]}+ genel</span></span><b>${l[0]} XP</b></div>`).join('')}`,
+  `<h2>🎁 Coin ve ödüller</h2><p>Kazandığın her XP aynı zamanda <b>1 coin</b> olur. Coin'lerini <b>Ödüller</b> sekmesindeki mağazada harcarsın; seviyen düşmez.</p>${rw.map(r=>`<div class="rw" style="padding:5px 0;border-bottom:1px solid var(--line)"><span>${esc(r.ic)} ${esc(r.name)}${r.mins?` · ${r.mins} dk`:''}</span><b style="color:var(--o)">${r.cost} 🪙</b></div>`).join('')}<p>İsteğin <b>velinin onayına</b> gider. iPad ödülleri onaylanınca süresi kadar açılır. Günlük ekran süresi sınırı ${S.veli.maxEkran} dk.</p>`,
+  `<h2>🏆 Kupalar ve sınav paketi</h2><p>Özel başarılar <b>kupa</b> kazandırır: bronz +15, gümüş +30, altın +90, hepsini toplarsan platin +300 XP.</p><ul>${BADGES.slice(0,6).map(b=>`<li>${b.em} <b>${esc(b.ad)}</b>: ${esc(b.ac)}</li>`).join('')}</ul><p>Sınavdan önce velin <b>🎯 sınav paketi</b> gönderir: renkli kutulu konu özeti ve 20 soruluk deneme. Hatasız bitirirsen <b>+${P.pkTam} XP</b>!</p>`,
+  `<div style="text-align:center"><div style="font-size:64px">⚽</div><h2>Hazırsın!</h2><p>Her gün biraz çalış, kartını Efsane'ye çıkar. Unutma: <b>istikrar</b> en büyük güç. 🔥</p><p class="mut">Bu ekranı tekrar görmek için "❓ Nasıl oynanır?"a dokun.</p></div>`]}
+function openTut(){tutI=0;drawTut();$('tut').classList.remove('hide')}
+function drawTut(){const s=tutSteps();$('tutBody').innerHTML=s[tutI];$('tutDots').innerHTML=s.map((_,i)=>`<i class="${i===tutI?'on':''}"></i>`).join('');$('tutPrev').style.visibility=tutI?'visible':'hidden';$('tutNext').textContent=tutI===s.length-1?'Başlayalım! 🚀':'İleri →'}
+$('tutPrev').onclick=()=>{if(tutI){tutI--;drawTut()}};
+$('tutNext').onclick=()=>{const n=tutSteps().length;if(tutI<n-1){tutI++;drawTut()}else{$('tut').classList.add('hide');if(!S.tutDone){S.tutDone=true;save();award(P.tut,'Eğitimi tamamladın 🎓')}}};
+$('tutSkip').onclick=()=>{$('tut').classList.add('hide');if(!S.tutDone){S.tutDone=true;save()}};
+$('tutBtn').onclick=openTut;$('tutBtn2').onclick=openTut;
+
 /* ---------- demo seed ---------- */
-if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.profile.apiKey='demo';S.veli.pin='1234';
+if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.schedule={1:['Türkçe','Matematik','İngilizce'],2:['Fen Bilimleri','Sosyal Bilgiler','Türkçe'],3:['Matematik','Din Kültürü','İngilizce'],4:['Türkçe','Fen Bilimleri','Matematik'],5:['Sosyal Bilgiler','İngilizce','Matematik'],6:[],0:[]};S.reads=[{id:'rb1',title:'Küçük Prens',total:112,read:46,done:false,start:addDays(d,-5)}];S.profile.apiKey='demo';S.veli.pin='1234';
   const mk=(n,arr,key)=>{const id='t'+uid();if(n.res)S.res[id]=n.res;return {id,no:n.no,konu:n.konu,qs:arr.map((x,i)=>({n:i+1,q:x[0],opts:x[1],ans:key?key[i]:'',img:''}))}};
   const K=(a,b,n)=>{const k=kq(a,b,n);return [k.q,k.opts]};
   const ond=[['0,4 ondalık gösteriminin kesir hâli hangisidir?',['4/10','4/100','40/10','1/4']],['3/10 kesrinin ondalık gösterimi hangisidir?',['0,3','3,0','0,03','30,0']],['Hangisi 0,5\'e eşittir?',['1/2','1/5','5/100','2/5']],['0,7 ile 0,9 arasındaki ondalık gösterim hangisidir?',['0,8','0,6','1,0','0,09']]];
@@ -1332,6 +1448,7 @@ if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.profile.apiKey='demo';S.veli
 /* ---------- start ---------- */
 if(DEMO)document.querySelectorAll('.demoNote').forEach(e=>e.classList.remove('hide'));
 setMode('ogr');renderBookTests();natPost({type:'status'});
+if(!S.tutDone&&!isVeliDevQ())setTimeout(openTut,1200);
 gcReturn();
 const isVeliDev=()=>{try{return localStorage.getItem('cinar_role')==='veli'}catch(e){return false}};
 syncStart().finally(()=>{if(!isVeliDev()&&!S.logins[today()]){S.logins[today()]=1;save();setTimeout(()=>award(P.giris,'Günlük giriş, hoş geldin!'),300)}});
