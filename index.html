@@ -396,6 +396,7 @@ nav.veli button.on{background:var(--navy)}
 <section id="v-ayar" class="hide">
   <h2>Ayarlar</h2>
   <div class="card">
+    <label for="pRole">Bu cihaz kimin?</label><select id="pRole"><option value="ogr">Çınar'ın cihazı (günlük giriş XP'si ve eğitim turu burada)</option><option value="veli">Veli cihazı (telefon vb.)</option></select>
     <label for="pName">Öğrencinin adı</label><input id="pName">
     <label for="pMin">Günlük çalışma hedefi (dakika)</label><input id="pMin" type="number" min="15" max="180" step="5">
     <label for="pKey">OpenAI API anahtarı</label><input id="pKey" type="password" autocomplete="off" placeholder="sk-...">
@@ -614,7 +615,7 @@ document.querySelector('.lvl').onclick=()=>go('puan');
 function setMode(m){mode=m;$('hdr').classList.toggle('veli',m==='veli');$('hStu').classList.toggle('hide',m==='veli');$('modeBtn').textContent=m==='veli'?'🔒 Öğrenci moduna dön':'👤 Veli';$('htitle').textContent=m==='veli'?'Veli paneli':'Maç günü! Bugün ne çalışıyoruz?';buildNav();go(m==='veli'?'vpanel':'bugun')}
 $('modeBtn').onclick=()=>{if(mode==='veli'){setMode('ogr');return}
   $('pinTitle').textContent=S.veli.pin?'Veli girişi':'Veli PIN\'i belirle';$('pinMsg').textContent=S.veli.pin?'PIN\'i gir':'Çınar\'ın bilmediği 4 haneli bir PIN seç';$('pinIn').value='';$('pinOv').classList.remove('hide');$('pinIn').focus()};
-$('pinOk').onclick=()=>{const v=$('pinIn').value.trim();if(!S.veli.pin){if(!/^\d{4,6}$/.test(v)){$('pinMsg').textContent='4-6 haneli rakam gir';return}S.veli.pin=v;save()}else if(v!==S.veli.pin){$('pinMsg').textContent='Yanlış PIN';$('pinIn').value='';return}$('pinOv').classList.add('hide');if(!NAT()){try{localStorage.setItem('cinar_role','veli')}catch(e){}}setMode('veli')};
+$('pinOk').onclick=()=>{const v=$('pinIn').value.trim();if(!S.veli.pin){if(!/^\d{4,6}$/.test(v)){$('pinMsg').textContent='4-6 haneli rakam gir';return}S.veli.pin=v;save()}else if(v!==S.veli.pin){$('pinMsg').textContent='Yanlış PIN';$('pinIn').value='';return}$('pinOv').classList.add('hide');setMode('veli')};
 $('pinIn').onkeydown=e=>{if(e.key==='Enter')$('pinOk').click()};
 $('pinCancel').onclick=()=>$('pinOv').classList.add('hide');
 $('luOk').onclick=()=>$('lvlUp').classList.add('hide');
@@ -907,6 +908,7 @@ function renderVeli(){
   $('vRewards').innerHTML=S.rewards.map(r=>`<div class="card rw"><b>${esc(r.ic)} ${esc(r.name)}</b><div class="row"><span class="pill">${r.mins?r.mins+' dk':'ekran dışı'}${r.dev?' · '+esc(r.dev):''}</span><input type="number" min="10" step="10" value="${r.cost}" style="width:100px" data-cost="${r.id}" aria-label="Fiyat"><span class="mut">🪙</span><button class="sec" data-rdel="${r.id}">Sil</button></div></div>`).join('');
   $('vRewards').querySelectorAll('[data-cost]').forEach(i=>i.onchange=()=>{S.rewards.find(r=>r.id===i.dataset.cost).cost=Math.max(10,+i.value||10);save()});
   $('vRewards').querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{S.rewards=S.rewards.filter(r=>r.id!==b.dataset.rdel);save();render()});
+  try{$('pRole').value=localStorage.getItem('cinar_role')==='veli'?'veli':'ogr'}catch(e){}
   const p=S.profile;$('pName').value=p.name||'';$('pMin').value=p.minutes||50;$('pKey').value=p.apiKey||'';$('pModel').value=p.model||'';$('pCid').value=p.clientId||'';$('pPin').value=S.veli.pin||'';
 }
 function approveScore(id){const i=S.items.find(x=>x.id===id),s=i.pending;i.score=s;delete i.pending;save();award(examPts(s),s===100?`${i.ders} sınavından 100! 🥇`:`${i.ders} sınav notu: ${s}`);toast('Not onaylandı, XP Çınar\'a gitti');render()}
@@ -1094,6 +1096,7 @@ function gcReturn(){
 /* ---------- veli: rewards & settings ---------- */
 $('capSave').onclick=()=>{S.veli.maxEkran=Math.max(0,+$('capMin').value||0);save();toast('Kaydedildi')};
 $('rwAdd').onclick=()=>{const n=$('rwName').value.trim();if(!n){toast('Ödül adını yaz');return}const dev=$('rwDev').value;let mn=Math.max(0,+$('rwMin').value||0);if(dev==='iPad'&&mn&&mn<15){mn=15;toast('iPad kilidi en az 15 dk açılabiliyor, 15 yapıldı')}S.rewards.push({id:uid(),ic:$('rwIc').value,name:n,mins:mn,cost:Math.max(10,+$('rwCost').value||10),dev});save();$('rwName').value='';render()};
+$('pRole').onchange=()=>{try{localStorage.setItem('cinar_role',$('pRole').value)}catch(e){}toast('Kaydedildi')};
 $('saveSet').onclick=()=>{Object.assign(S.profile,{name:$('pName').value.trim(),minutes:Math.max(15,+$('pMin').value||50),apiKey:$('pKey').value.trim(),model:$('pModel').value.trim()||'gpt-4.1-mini',clientId:$('pCid').value.trim()});const pn=$('pPin').value.trim();if(/^\d{4,6}$/.test(pn))S.veli.pin=pn;save();render();$('setMsg').textContent='Kaydedildi ✓'};
 $('testKey').onclick=async()=>{$('saveSet').click();$('setMsg').textContent='Deneniyor…';try{const r=await llm([{role:'user',content:'JSON olarak {"ok":true} döndür.'}]);$('setMsg').textContent=r.ok?'Anahtar çalışıyor ✓':'Beklenmedik cevap'}catch(e){$('setMsg').textContent=e.message}};
 $('expBtn').onclick=()=>{if(DEMO){toast('Demo sürümünde yedek indirme kapalı');return}const c=JSON.parse(JSON.stringify(S));c.profile.apiKey='';const b=new Blob([JSON.stringify(c)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`cinar-yedek-${today()}.json`;a.click()};
