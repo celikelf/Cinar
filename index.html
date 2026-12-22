@@ -126,6 +126,7 @@ nav.veli button.on{background:var(--navy)}
   <div id="notices"></div>
   <div id="activeScreen"></div>
   <div id="examPrompt"></div>
+  <div id="packCards"></div>
   <h2>Bugünün görevleri</h2>
   <div id="dayBonus"></div>
   <div id="plan"></div>
@@ -150,7 +151,7 @@ nav.veli button.on{background:var(--navy)}
 .cover{width:50px;height:66px;border-radius:6px 10px 10px 6px;display:flex;align-items:flex-end;padding:5px;color:#fff;font-weight:900;font-size:11px;line-height:1.1;box-shadow:inset 5px 0 0 rgba(0,0,0,.18)}
 </style>
 <section id="v-calis" class="hide">
-  <div class="seg"><button data-seg="K" class="on">📚 Kitap testleri</button><button data-seg="T">🤖 Yapay zekâ testi</button><button data-seg="O">📘 Özet</button></div>
+  <div class="seg"><button data-seg="H">🎯 Sınav paketi</button><button data-seg="K" class="on">📚 Kitap testleri</button><button data-seg="T">🤖 Yapay zekâ testi</button><button data-seg="O">📘 Özet</button></div>
   <div id="paneK">
     <div id="bookTests"></div>
     <div id="btArea"></div>
@@ -167,6 +168,7 @@ nav.veli button.on{background:var(--navy)}
     </div>
     <div id="testArea"></div>
   </div>
+  <div id="paneH" class="hide"><div id="pkArea"></div></div>
   <div id="paneO" class="hide">
     <div class="card">
       <div class="grid">
@@ -314,6 +316,35 @@ nav.veli button.on{background:var(--navy)}
   <div id="itemList"></div>
 </section>
 
+<style>
+.bx{border-radius:16px;padding:12px 14px;margin:10px 0;border:2px solid;font-size:16px}
+.bx>b:first-child{display:block;font-size:13px;letter-spacing:.04em;margin-bottom:4px}
+.bx.dikkat{background:#fff6cc;border-color:#f2c200;color:#3a2c00}
+.bx.hata{background:#ffe3e5;border-color:#ff3b4e;color:#4a0710}
+.bx.puf{background:#e3eeff;border-color:#2f6bff;color:#08214f}
+.bx.ornek{background:#e2f7ea;border-color:#12b05a;color:#063a1c}
+.bx.ogretmen{background:#efe6ff;border-color:#8b5cf6;color:#2a0f63}
+.pk h3{font-size:21px;margin:22px 0 6px}
+.pk p{margin:8px 0}
+.pk table{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}.pk td,.pk th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.pk th{background:var(--bg)}
+.lvlq{font-size:12px;font-weight:900;padding:1px 8px;border-radius:99px;color:#fff}
+@media print{body{background:#fff!important;padding:0}header,nav,#toast,.noprint,main>section:not(#v-vhaz),#vhMain{display:none!important}#v-vhaz{display:block!important}.pk h3{break-before:page}.bx,.q{break-inside:avoid}}
+</style>
+<section id="v-vhaz" class="hide">
+  <div id="vhMain" class="noprint">
+    <h2>Sınav hazırlık paketi</h2>
+    <p class="mut">Sınavı seç, konuları yaz, istersen öğretmenin konu listesi, haftalık özet ve çalışma kâğıtlarının fotoğraflarını ekle. Detaylı konu özeti ve 20 soruluk deneme sınavı hazırlanır; onaylayınca Çınar'a gönderilir.</p>
+    <div class="card">
+      <label for="vhExam">Sınav</label><select id="vhExam"></select>
+      <label for="vhKonu">Sınav konuları (her satıra bir konu ya da virgülle)</label><textarea id="vhKonu" rows="4" placeholder="Örn. Kesirlerle toplama, Ondalık gösterim"></textarea>
+      <label for="vhImg">Öğretmen materyalleri (isteğe bağlı, birden fazla fotoğraf)</label><input id="vhImg" type="file" accept="image/*" multiple>
+      <div class="row" style="margin-top:12px"><button id="vhGen" class="acc">Paketi hazırla</button><span class="mut" id="vhMsg"></span></div>
+    </div>
+    <h2>Paketler</h2>
+    <div id="vhList"></div>
+  </div>
+  <div id="vhView"></div>
+</section>
 <section id="v-vodul" class="hide">
   <div id="nativeCard" class="hide">
     <h2>iPad kilidi</h2>
@@ -430,7 +461,7 @@ async function loadMedia(){
   const bg=S.bgData||'';if(bg!==bgId){bgId=bg;document.body.classList.toggle('hasbg',!!bg);if(bg)document.body.style.setProperty('--bgimg',`url("${bg}")`)}
 }
 const TIER={bronz:{c:'#c47a3a',xp:15,ad:'Bronz'},gumus:{c:'#9aa6b8',xp:30,ad:'Gümüş'},altin:{c:'#f2b600',xp:90,ad:'Altın'},platin:{c:'#7fd3ff',xp:300,ad:'Platin'}};
-const P={giris:10,dk:1,planTam:30,testDogru:5,testTam:25,kitapDogru:4,kitapTam:25,tekrar:5,ozet:10};
+const P={giris:10,dk:1,planTam:30,testDogru:5,testTam:25,kitapDogru:4,kitapTam:25,tekrar:5,ozet:10,pkTam:200,pkBir:100,pkDogru:3,pkOzet:15};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -530,6 +561,9 @@ function buildPlan(day){
   }
   const rest=allTests().filter(x=>ready(x.t)&&!R(x.t)&&!used.has(x.t.id)).sort((a,b)=>a.b.tests.filter(t=>R(t)).length/a.b.tests.length-b.b.tests.filter(t=>R(t)).length/b.b.tests.length||a.t.no-b.t.no);
   if(rest.length){const x=rest[off%rest.length];t.push({id:`kitap-${x.t.id}-${day}`,kind:'Kitap testi',c:col(x.b.ders),title:`${x.b.ders}: ${x.t.konu} · Test ${x.t.no}`,sub:`${x.b.ad} · ${x.t.qs.length} soru`,min:Math.max(15,Math.round(x.t.qs.length*1.5)),pr:6,act:'kitap',book:x.b.id,test:x.t.id})}
+  for(const pk of (S.packs||[]).filter(p=>p.status==='gonderildi')){const ex=S.items.find(i=>i.id===pk.examId);if(ex&&ex.date<day)continue;const lt=pk.tests[pk.tests.length-1];
+    if(!pk.read)t.push({id:`pko-${pk.id}-${day}`,kind:'Sınav paketi',c:col(pk.ders),title:`${pk.ders}: ${pk.title} özetini oku`,sub:'Renkli kutulara dikkat!',min:25,pr:.8,act:'paket',pack:pk.id});
+    else if(lt&&!lt.res)t.push({id:`pkt-${pk.id}-${day}`,kind:'Sınav paketi',c:col(pk.ders),title:`${pk.ders}: 20 soruluk deneme sınavı`,sub:`${pk.title} · hatasız +${P.pkTam} XP`,min:35,pr:.9,act:'paket',pack:pk.id})}
   t.sort((a,b)=>a.pr-b.pr);
   const out=[];let sum=0;
   for(const x of t){if(out.length&&sum+x.min>S.profile.minutes)continue;out.push(x);sum+=x.min}
@@ -538,8 +572,8 @@ function buildPlan(day){
 
 /* ---------- navigation & mode ---------- */
 const NAV={ogr:[['bugun','🏠','Bugün'],['calis','✏️','Çalış'],['yanlis','🔁','Tekrar'],['takvim','📅','Takvim'],['puan','🏆','Ödüller']],
-  veli:[['vpanel','📊','Panel'],['vkitap','📚','Kitaplar'],['vtakvim','📅','Takvim'],['vodul','🎁','Ödüller'],['ayar','⚙️','Ayarlar']]};
-const VIEWS=['bugun','calis','yanlis','takvim','puan','vpanel','vkitap','vtakvim','vodul','ayar'];
+  veli:[['vpanel','📊','Panel'],['vkitap','📚','Kitaplar'],['vtakvim','📅','Takvim'],['vhaz','🎯','Hazırlık'],['vodul','🎁','Ödüller'],['ayar','⚙️','Ayarlar']]};
+const VIEWS=['bugun','calis','yanlis','takvim','puan','vpanel','vkitap','vtakvim','vhaz','vodul','ayar'];
 let view='bugun';
 function buildNav(){$('nav').className=mode==='veli'?'veli':'';$('nav').innerHTML=NAV[mode].map(([v,i,t])=>`<button data-go="${v}"><span>${i}</span>${t}</button>`).join('');$('nav').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 function go(v){view=v;VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v==='vkitap')vBook=null;if(v==='calis'&&!bt)renderBookTests();render();scrollTo(0,0)}
@@ -553,7 +587,7 @@ $('pinCancel').onclick=()=>$('pinOv').classList.add('hide');
 $('luOk').onclick=()=>$('lvlUp').classList.add('hide');
 document.querySelectorAll('.dersSel').forEach(s=>s.innerHTML=DERSLER.map(d=>`<option>${d}</option>`).join(''));
 document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>seg(b.dataset.seg));
-function seg(k){document.querySelectorAll('[data-seg]').forEach(x=>x.classList.toggle('on',x.dataset.seg===k));['K','T','O'].forEach(x=>$('pane'+x).classList.toggle('hide',x!==k))}
+function seg(k){document.querySelectorAll('[data-seg]').forEach(x=>x.classList.toggle('on',x.dataset.seg===k));['H','K','T','O'].forEach(x=>$('pane'+x).classList.toggle('hide',x!==k));if(k==='H')renderPK()}
 
 /* ---------- render: student ---------- */
 function render(){
@@ -572,6 +606,9 @@ function render(){
   if(S.notices.length){$('notices').innerHTML=`<div class="card notice"><b>📣 Velinden haber var!</b>${S.notices.map(n=>`<div>${esc(n)}</div>`).join('')}<button class="gold" id="ntOk" style="margin-top:8px">Süper!</button></div>`;$('ntOk').onclick=()=>{S.notices=[];save();confetti(70);render()}}else $('notices').innerHTML='';
   renderActive();
 
+  const aps=(S.packs||[]).filter(p=>p.status==='gonderildi');
+  $('packCards').innerHTML=aps.map(p=>{const lt=p.tests[p.tests.length-1];return `<div class="card" style="background:${col(p.ders)};color:#fff;border:0"><b style="font-size:19px">🎯 Sınav paketi: ${esc(p.ders)} · ${esc(p.title)}</b><div style="opacity:.95">${p.read?(lt&&!lt.res?'Özeti okudun. Sıra 20 soruluk denemede!':'Deneme bitti, sonuçlarına bak.'):'Velin senin için konu özeti ve deneme sınavı hazırladı.'}</div><button class="gold" data-pko="${p.id}" style="margin-top:8px">Aç</button></div>`}).join('');
+  $('packCards').querySelectorAll('[data-pko]').forEach(b=>b.onclick=()=>{pkOpen=b.dataset.pko;go('calis');seg('H')});
   const pend=S.items.filter(i=>i.type==='sinav'&&i.date<=day&&i.score==null&&i.pending==null&&diff(i.date,day)<=21);
   $('examPrompt').innerHTML=pend.map(i=>`<div class="card prompt"><b>📝 ${esc(i.ders)} sınavın nasıl geçti?</b><div class="mut">${esc(i.title)} · ${esc(trDate(i.date))}. Notunu gir, velin onaylayınca XP kazan. 100 alırsan +100 XP ekstra!</div><div class="row" style="margin-top:8px"><input type="number" min="0" max="100" inputmode="numeric" placeholder="Not" style="width:110px" id="sc-${i.id}"><button class="grn" data-sc="${i.id}">Gönder</button></div></div>`).join('');
   $('examPrompt').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>sendScore(b.dataset.sc,$('sc-'+b.dataset.sc).value));
@@ -611,7 +648,7 @@ function render(){
     return `<div class="item" style="background:${bg}"><div class="ic">${esc(r.ic)}</div><b>${esc(r.name)}</b><div>${r.mins?r.mins+' dk · ':''}${r.cost} 🪙</div>${r.dev==='iPad'&&r.mins?'<div style="font-size:13px;opacity:.9">🔓 Onaylanınca iPad\'de kendiliğinden açılır</div>':r.dev?`<div style="font-size:13px;opacity:.9">${esc(r.dev)}: velin açar</div>`:''}<div class="bar" style="background:rgba(255,255,255,.3)"><i style="width:${Math.min(100,Math.round(c/r.cost*100))}%;background:#fff"></i></div><button data-buy="${r.id}" ${can?'':'disabled'}>${c<r.cost?`${r.cost-c} 🪙 eksik`:r.mins&&used+r.mins>cap?'Bugünkü limit doldu':'İste'}</button></div>`}).join('');
   $('shop').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy,b));
   $('badgeList').innerHTML=BADGES.map(b=>{const tr=TIER[b.t];return `<div class="badge ${S.badges[b.id]?'':'lock'}" style="border-color:${tr.c}"><div class="bi">${b.em}</div><b>${esc(b.ad)}</b><div class="pill" style="background:${tr.c};color:#fff;margin:4px 0">${tr.ad} · ${tr.xp} XP</div><div class="mut">${esc(b.ac)}</div></div>`}).join('');
-  $('rules').innerHTML=[['Her gün uygulamaya gir',P.giris],['Çalıştığın her dakika',P.dk],['Günün tüm görevlerini bitir',P.planTam],['Kitap testinde her doğru',P.kitapDogru],['Kitap testini hatasız bitir',P.kitapTam],['Yapay zekâ testinde her doğru',P.testDogru],['Tekrar sorusunu doğru yap',P.tekrar],['Konu özeti çalış',P.ozet],['Kupa','15 / 30 / 90 / 300'],['Sınav notu','not ÷ 4'],['Sınavdan 85+','+25'],['Sınavdan 100','+100 ekstra']].map(r=>`<div class="rw" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${r[0]}</span><b style="color:var(--b)">${typeof r[1]==='number'?'+'+r[1]:r[1]} XP</b></div>`).join('')+'<p class="mut" style="margin-bottom:0">Kazandığın her XP aynı zamanda 1 🪙 coin olur.</p>';
+  $('rules').innerHTML=[['Her gün uygulamaya gir',P.giris],['Çalıştığın her dakika',P.dk],['Günün tüm görevlerini bitir',P.planTam],['Kitap testinde her doğru',P.kitapDogru],['Kitap testini hatasız bitir',P.kitapTam],['Yapay zekâ testinde her doğru',P.testDogru],['Tekrar sorusunu doğru yap',P.tekrar],['Konu özeti çalış',P.ozet],['Sınav paketi özetini oku',P.pkOzet],['Sınav paketi denemesi hatasız',P.pkTam],['Sınav paketi denemesi 1 yanlış',P.pkBir],['Sınav paketi denemesi her doğru (2+ yanlışta)',P.pkDogru],['Kupa','15 / 30 / 90 / 300'],['Sınav notu','not ÷ 4'],['Sınavdan 85+','+25'],['Sınavdan 100','+100 ekstra']].map(r=>`<div class="rw" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${r[0]}</span><b style="color:var(--b)">${typeof r[1]==='number'?'+'+r[1]:r[1]} XP</b></div>`).join('')+'<p class="mut" style="margin-bottom:0">Kazandığın her XP aynı zamanda 1 🪙 coin olur.</p>';
   $('histList').innerHTML=S.pts.hist.slice(0,15).map(h=>`<div class="rw card" style="padding:10px 14px;margin:6px 0"><span>${esc(h.why)} <span class="mut">${esc(h.d)}</span></span><b style="color:${h.n>0?'var(--g)':'var(--bad)'}">${h.n>0?'+':''}${h.n}</b></div>`).join('')||'<p class="mut">Henüz XP yok.</p>';
 }
 const screenUsed=d=>S.screen.filter(r=>r.date===d&&r.status!=='red').reduce((a,r)=>a+(r.mins||0),0);
@@ -650,6 +687,7 @@ function startTask(t){
   if(t.act==='test'){go('calis');seg('T');$('tDers').value=t.ders;$('tKonu').value=(t.konu||'').split(',')[0];$('tLvl').value='karışık';return}
   if(t.act==='ozet'){go('calis');seg('O');$('oDers').value=t.ders;$('oKonu').value=(t.konu||'').split(',')[0];return}
   if(t.act==='yanlis'){curTask=null;go('yanlis');startReview();return}
+  if(t.act==='paket'){curTask=null;pkOpen=t.pack;go('calis');seg('H');return}
   if(t.act==='kitap'){go('calis');seg('K');openBT(t.book,t.test);return}
   curTask=null;openTimer(t);
 }
@@ -680,7 +718,21 @@ async function llm(messages){
 }
 const SYS='Sen Türkiye\'de MEB müfredatını takip eden 5. sınıf öğrencisine yardım eden sabırlı, cesaretlendirici bir öğretmensin. Dil sade ve 10-11 yaşına uygun olsun. Yalnızca istenen JSON biçiminde cevap ver.';
 function kq(a,b,n){const s=a+b;return{q:`${a}/${n} + ${b}/${n} işleminin sonucu kaçtır?`,opts:[`${s}/${n}`,`${s}/${2*n}`,`${a*b}/${n}`,`${Math.abs(a-b)}/${n}`]}}
-async function mock(messages){await new Promise(r=>setTimeout(r,800));const t=JSON.stringify(messages);
+async function mock(messages){await new Promise(r=>setTimeout(r,500));const t=JSON.stringify(messages);
+  if(t.includes('MATERYAL_ANALIZ'))return {konular:['Kesirlerle toplama','Ondalık gösterim'],notlar:'Öğretmen paydaları eşit kesirlerde toplamayı ve ondalık gösterimin onda birler basamağını vurguluyor. Soru tarzı: günlük yaşam senaryolu, tablo okumalı.'};
+  if(t.includes('KONU_ANLATIM')){const m=t.match(/KONU: (.+?)\\n/),k=m?m[1]:'Konu';return {baslik:k,bloklar:[
+    {tip:'metin',baslik:'Temel kavramlar',metin:`**${k}** konusunda önce kavramları tanıyalım. Bir **kesir**, bir bütünün eş parçalarından kaçını aldığımızı gösterir. Üstteki sayıya **pay**, alttakine **payda** denir.`},
+    {tip:'tablo',baslik:'Pay ve payda',tablo:[['Kavram','Ne anlatır?','Örnek (3/8)'],['Pay','Alınan parça sayısı','3'],['Payda','Bütünün kaç eş parçaya bölündüğü','8']]},
+    {tip:'dikkat',metin:'Paydaları **eşit** kesirler toplanırken **yalnızca paylar** toplanır, payda **aynen yazılır**.'},
+    {tip:'hata',metin:'En sık hata paydaları da toplamaktır: 1/5 + 2/5 ≠ 3/10. Doğrusu **3/5**.'},
+    {tip:'puf',metin:'Sonucu bulunca kontrol et: toplam, kesirlerin en büyüğünden büyük olmalı.'},
+    {tip:'ornek',baslik:'Günlük yaşamdan',metin:'Ayşe pastanın 2/8\'ini, Ali 3/8\'ini yedi. Toplam: 2/8 + 3/8 = **5/8**. Geriye 3/8 kaldı.'},
+    {tip:'ogretmen',metin:'Öğretmen kesir modellerini (şekil üzerinde boyama) çok kullanıyor; şekilli sorulara hazırlıklı ol.'},
+    {tip:'liste',baslik:'Soru çözme adımları',maddeler:['Paydaları kontrol et.','Paydalar eşitse payları topla.','Sonucu sadeleşiyorsa sadeleştir.']}],
+    kendini_dene:[{soru:'3/7 + 2/7 = ?',cevap:'5/7'},{soru:'Bir şeridin 1/4\'ü mavi, 2/4\'ü kırmızı. Ne kadarı boyalı?',cevap:'3/4'}]}}
+  if(t.includes('SON_TEKRAR'))return {bloklar:[{tip:'dikkat',metin:'Paydaları eşit kesirlerde **sadece payları** topla.'},{tip:'hata',metin:'0,5 ile 0,05 aynı değildir: **beşte bir değil onda beş** ve **yüzde beş**.'},{tip:'puf',metin:'Olumsuz soru köklerini (**değildir**, **çıkarılamaz**) iki kez oku.'}]};
+  if(t.includes('DENEME_SINAVI')){const lv=['orta','orta','orta','orta','zor','zor','zor','zor','zor','zor','zor','zor','zor','zor','cok_zor','cok_zor','cok_zor','cok_zor','cok_zor','cok_zor'];
+    return {sorular:lv.map((z,i)=>{const a=i%5+1,b=i%3+1,n=a+b+3+i%4,k=kq(a,b,n);return {konu:i%3?'Kesirlerle toplama':'Ondalık gösterim',zorluk:z,soru:(i%4===0?'Ece bir pastayı eş parçalara böldü. ':'')+k.q+(i%5===0?' Buna göre aşağıdakilerden hangisi **söylenemez**?':''),secenekler:k.opts,dogru:0,cozum:`Paydalar eşit olduğu için paylar toplanır: ${a}+${b}=${a+b}. Payda ${n} olarak kalır, sonuç ${a+b}/${n}. Paydaları toplayan ${a+b}/${2*n} seçeneğine düşer.`}})}}
   if(t.includes('çoktan seçmeli'))return {questions:[
     {q:'Bir pizzanın 1/2\'sini Ali, 1/4\'ünü Ayşe yedi. Pizzanın ne kadarı yendi?',options:['3/4','2/6','1/6','2/4'],answer:0,explanation:'1/2 = 2/4 olur. 2/4 + 1/4 = 3/4.'},
     {q:'Hangisi 3/5\'e denktir?',options:['6/10','5/3','3/10','6/5'],answer:0,explanation:'Pay ve paydayı 2 ile genişletirsek 6/10 olur.'},
@@ -789,8 +841,11 @@ function renderVeli(){
   const day=today();
   /* approvals */
   const sc=S.items.filter(i=>i.pending!=null),rq=S.screen.filter(r=>r.status==='bekliyor');
-  $('approvals').innerHTML=(sc.map(i=>`<div class="card prompt"><b>📝 ${esc(i.ders)} sınav notu: ${i.pending}</b><div class="mut">${esc(i.title)} · onaylarsan +${examPts(i.pending)} XP${i.pending===100?' (100 ekstrası dahil)':''}</div><div class="row" style="margin-top:8px"><button class="grn" data-as="${i.id}">Onayla</button><input type="number" min="0" max="100" style="width:100px" id="fx-${i.id}" placeholder="Düzelt"><button class="sec" data-fx="${i.id}">Düzeltip onayla</button></div></div>`).join('')
+  const rt=(S.packs||[]).filter(p=>p.askRetest);
+  $('approvals').innerHTML=rt.map(p=>{const lt=p.tests[p.tests.length-1];return `<div class="card prompt"><b>🎯 ${esc(p.ders)} denemesi: ${lt.res.ok}/${lt.qs.length} doğru</b><div class="mut">${lt.qs.length-lt.res.ok} yanlış/boş var. Yanlış yaptığı konulara ağırlık veren yeni bir 20 soruluk test oluşturayım mı?</div><div class="row" style="margin-top:8px"><button class="grn" data-rty="${p.id}">Evet, yeni test oluştur</button><button class="sec" data-rtn="${p.id}">Şimdilik hayır</button></div></div>`}).join('')+(sc.map(i=>`<div class="card prompt"><b>📝 ${esc(i.ders)} sınav notu: ${i.pending}</b><div class="mut">${esc(i.title)} · onaylarsan +${examPts(i.pending)} XP${i.pending===100?' (100 ekstrası dahil)':''}</div><div class="row" style="margin-top:8px"><button class="grn" data-as="${i.id}">Onayla</button><input type="number" min="0" max="100" style="width:100px" id="fx-${i.id}" placeholder="Düzelt"><button class="sec" data-fx="${i.id}">Düzeltip onayla</button></div></div>`).join('')
     +rq.map(r=>`<div class="card prompt"><b>${esc(r.ic)} ${esc(r.name)}${r.mins?` · ${r.mins} dk`:''}</b><div class="mut">${r.cost} coin harcadı · ${esc(r.date)}</div><div class="row" style="margin-top:8px"><button class="grn" data-ar="${r.id}">Onayla${r.mins?' ve süreyi başlat':''}</button><button class="red" data-rr="${r.id}">Reddet (coin iade)</button></div></div>`).join(''))||'<p class="mut">Onay bekleyen bir şey yok.</p>';
+  $('approvals').querySelectorAll('[data-rty]').forEach(b=>b.onclick=()=>{go('vhaz');retest(b.dataset.rty)});
+  $('approvals').querySelectorAll('[data-rtn]').forEach(b=>b.onclick=()=>{S.packs.find(p=>p.id===b.dataset.rtn).askRetest=false;save();render()});
   $('approvals').querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>approveScore(b.dataset.as));
   $('approvals').querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const v=+$('fx-'+b.dataset.fx).value;if(!(v>=0&&v<=100)){toast('0-100');return}S.items.find(i=>i.id===b.dataset.fx).pending=Math.round(v);approveScore(b.dataset.fx)});
   $('approvals').querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{const r=S.screen.find(x=>x.id===b.dataset.ar);r.status=r.mins?'aktif':'tamam';r.start=Date.now();r.end=r.start+r.mins*60000;S.notices.push(`${r.ic} ${r.name} onaylandı!${r.mins?` ${r.mins} dakikan başladı.`:''}`);save();toast('Onaylandı');render()});
@@ -809,7 +864,7 @@ function renderVeli(){
   $('vWarn').innerHTML=warn.length?warn.map(w=>`<div style="padding:4px 0">• ${esc(w)}</div>`).join(''):'<p class="mut">Her şey yolunda görünüyor.</p>';
   tickCd();
   /* books, calendar, rewards, settings */
-  renderVBooks();renderVItems();$('avPrev').innerHTML=cardHTML(false);
+  renderVBooks();renderVItems();renderVH();$('avPrev').innerHTML=cardHTML(false);
   $('capMin').value=S.veli.maxEkran;
   $('vRewards').innerHTML=S.rewards.map(r=>`<div class="card rw"><b>${esc(r.ic)} ${esc(r.name)}</b><div class="row"><span class="pill">${r.mins?r.mins+' dk':'ekran dışı'}${r.dev?' · '+esc(r.dev):''}</span><input type="number" min="10" step="10" value="${r.cost}" style="width:100px" data-cost="${r.id}" aria-label="Fiyat"><span class="mut">🪙</span><button class="sec" data-rdel="${r.id}">Sil</button></div></div>`).join('');
   $('vRewards').querySelectorAll('[data-cost]').forEach(i=>i.onchange=()=>{S.rewards.find(r=>r.id===i.dataset.cost).cost=Math.max(10,+i.value||10);save()});
@@ -1104,6 +1159,151 @@ function checkUnlocks(){
   try{localStorage.setItem('cinar_unlocked',JSON.stringify(done))}catch(e){}
 }
 $('nAuth').onclick=()=>natPost({type:'authorize'});$('nPick').onclick=()=>natPost({type:'pickApps'});$('nLock').onclick=()=>natPost({type:'lockNow'});
+
+
+/* ================= SINAV HAZIRLIK PAKETİ ================= */
+S.packs=S.packs||[];
+let pkOpen=null,vhOpen=null,pkTab='ozet',pkPick={},pkWarn=false;
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const BXL={dikkat:'⚠️ SINAVDA DİKKAT',hata:'❌ SIK YAPILAN HATA',puf:'💡 PÜF NOKTASI',ornek:'✅ ÇÖZÜMLÜ ÖRNEK',ogretmen:'👩‍🏫 ÖĞRETMENİN VURGUSU'};
+const ZL={orta:['Orta','#2f6bff'],zor:['Zor','#ff7a1a'],cok_zor:['Çok zor','#ff3b4e']};
+function tbl(t){if(!Array.isArray(t)||!t.length)return'';return `<div class="scroll"><table>${t.map((r,i)=>`<tr>${(r||[]).map(c=>i?`<td>${md(c)}</td>`:`<th>${md(c)}</th>`).join('')}</tr>`).join('')}</table></div>`}
+function blocks(bl){return (bl||[]).map(b=>{const inner=`${b.baslik?`<b>${md(b.baslik)}</b>`:''}${b.metin?`<div>${md(b.metin)}</div>`:''}${Array.isArray(b.maddeler)&&b.maddeler.length?`<ul>${b.maddeler.map(m=>`<li>${md(m)}</li>`).join('')}</ul>`:''}${tbl(b.tablo)}`;
+  if(BXL[b.tip])return `<div class="bx ${b.tip}"><b>${BXL[b.tip]}</b>${inner}</div>`;
+  return `<div>${b.baslik?`<p><b>${md(b.baslik)}</b></p>`:''}${b.metin?`<p>${md(b.metin)}</p>`:''}${Array.isArray(b.maddeler)&&b.maddeler.length?`<ul>${b.maddeler.map(m=>`<li>${md(m)}</li>`).join('')}</ul>`:''}${tbl(b.tablo)}</div>`}).join('')}
+function summaryHTML(pk){const sm=pk.summary||{};const ks=sm.konular||[];
+  return `<div class="pk"><div class="card"><b>📋 İçindekiler</b><ol>${ks.map(k=>`<li>${esc(k.baslik)}</li>`).join('')}<li>Sınav öncesi son tekrar</li></ol><div class="mut">Sınavdan hemen önce sadece renkli kutuları okumak bile iyi bir tekrar olur.</div></div>
+  ${ks.map((k,i)=>`<div class="card"><h3>${i+1}. ${esc(k.baslik)}</h3>${blocks(k.bloklar)}${(k.kendini_dene||[]).length?`<div class="bx puf"><b>🧠 KENDİNİ DENE</b>${k.kendini_dene.map((q,j)=>`<div style="margin:6px 0">${j+1}) ${md(q.soru)} <details><summary>Cevabı göster</summary>${md(q.cevap)}</details></div>`).join('')}</div>`:''}</div>`).join('')}
+  <div class="card"><h3>⭐ Sınav öncesi son tekrar</h3>${blocks(sm.sonTekrar)}</div></div>`}
+function qHTML(q,i,{pick,showAns,interactive}){const ai=q.answer;return `<div class="card q"><div class="row sb"><span class="mut">Soru ${i+1} · ${esc(q.konu||'')}</span>${showAns?`<span class="lvlq" style="background:${(ZL[q.level]||ZL.orta)[1]}">${(ZL[q.level]||ZL.orta)[0]}</span>`:''}</div><div class="qt">${md(q.q)}</div>${tbl(q.table)}${q.options.map((o,j)=>{let c='opt';if(pick===j)c+=' sel';if(showAns){if(j===ai)c+=' right';else if(pick===j)c+=' wrong'}return `<button class="${c}" ${interactive?`data-pq="${i}" data-po="${j}"`:'disabled'}>${LET[j]}) ${md(o)}</button>`}).join('')}</div>`}
+function balance(qs){const n=qs.length,tg=[];for(let i=0;i<n;i++)tg.push(i%4);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tg[i],tg[j]]=[tg[j],tg[i]]}
+  qs.forEach((q,i)=>{if(q.options.some(o=>/\b[A-D]\s*(ve|ile|veya)\s*[A-D]\b|hepsi|hiçbiri|yukarıdaki/i.test(o)))return;const t=tg[i];if(t===q.answer)return;[q.options[t],q.options[q.answer]]=[q.options[q.answer],q.options[t]];q.answer=t});return qs}
+const PK_SYS='Sen, güncel MEB müfredatına hâkim, 5. sınıf öğrencilerine eğitim veren deneyimli bir öğretmen, ölçme ve değerlendirme uzmanı ve eğitim materyali tasarımcısısın. Yalnızca istenen JSON biçiminde cevap ver.';
+const PK_SRC='Öğretmenin paylaştığı sınav konu listesini esas al. Öğretmenin haftalık konu özetlerinden, çalışma kâğıtlarından, örnek sorulardan ve etkinliklerden özellikle faydalan; üzerinde durduğu kavramları, örnekleri ve soru tarzlarını kullan. Güncel eğitim-öğretim yılına ait MEB 5. sınıf müfredatını ve Türkiye Yüzyılı Maarif Modeli\'nin ilgili öğrenme çıktılarını dikkate al. Öğretmenin materyallerini öncelikli kaynak olarak kullan; gerektiğinde güncel müfredatla destekle. Müfredat dışına çıkma, sınıf seviyesine uygun olmayan bilgi ekleme. Öğretmenin kullandığı terminolojiyi koru.';
+async function genTest(pk,focus){
+  const fx=focus&&focus.length?`\nÖĞRENCİNİN ÖNCEKİ DENEMEDE YANLIŞ YAPTIĞI SORULAR (bu konu ve becerilere ağırlık ver, aynı soruları tekrar sorma, benzer hataları yakalayacak yeni sorular yaz):\n${focus.map(q=>`- [${q.konu}] ${q.q}`).join('\n')}`:'';
+  const r=await llm([{role:'system',content:PK_SYS},{role:'user',content:`[GÖREV: DENEME_SINAVI]
+Ders: ${pk.ders}. Sınav: ${pk.title}. Konular: ${pk.konular.join(', ')}.
+${pk.notes?'ÖĞRETMEN MATERYALİ NOTLARI:\n'+pk.notes+'\n':''}${PK_SRC}${fx}
+20 soruluk, dört seçenekli (A, B, C, D) bir deneme sınavı hazırla. Kurallar:
+- Güncel MEB müfredatına ve ilgili öğrenme çıktılarına uygun olsun; öğretmenin materyallerindeki soru tarzlarından faydalan.
+- Gerçek sınavda karşılaşılması muhtemel soru tiplerine ağırlık ver; tüm konuları dengeli kapsa.
+- Sorular ağırlıklı olarak bağlam temelli ve beceri temelli yeni nesil sorular olsun: okuduğunu anlama, yorumlama, çıkarım, karşılaştırma, bilgiyi uygulama ve akıl yürütme ölçülsün.
+- Günlük yaşam senaryoları, kısa hikâyeler, paragraflar ve tablolardan yararlan (tabloyu "tablo" alanına satır dizisi olarak yaz; görsel gerekiyorsa metinle açıkça tarif et).
+- Gerektiğinde birden fazla kazanımı aynı soruda ölç.
+- Zorlayıcı olsun ama sınıf seviyesini aşmasın. Çeldiriciler güçlü, mantıklı ve birbirine yakın olsun; yanlış seçenekler öğrencilerin sık yaptığı hatalardan tasarlansın; doğru cevap kolayca tahmin edilemesin.
+- Olumsuz soru köklerinde "değildir", "ulaşılamaz", "çıkarılamaz", "söylenemez" gibi ifadeleri **kalın** yaz.
+- Her sorunun tartışmasız tek bir doğru cevabı olsun; sorular birbirinin cevabını açık etmesin.
+- Zorluk dağılımı: 4 soru "orta", 10 soru "zor", 6 soru "cok_zor". Çok zor sorularda müfredat dışı bilgi kullanma; zorluğu yorumlama, dikkat, çıkarım ve bilgileri ilişkilendirme ile artır.
+- Gerçek sınav sorularını bildiğini iddia etme.
+- Her soru için "cozum" alanında ayrıntılı, 5. sınıf dilinde açıklama yaz: doğru cevabın neden doğru olduğu ve her yanlış seçeneğin neden yanlış olduğu (hangi hataya dayandığı).
+Seçeneklerin başına harf koyma.
+JSON: {"sorular":[{"konu":"...","zorluk":"orta|zor|cok_zor","soru":"...","tablo":[["başlık1","başlık2"],["...","..."]],"secenekler":["","","",""],"dogru":0,"cozum":"..."}]} (dogru: 0-3 arası doğru seçenek indeksi; tablo yoksa boş dizi)`}]);
+  const qs=(r.sorular||[]).filter(q=>q&&q.soru&&Array.isArray(q.secenekler)&&q.secenekler.length===4&&q.dogru>=0&&q.dogru<=3).map(q=>({q:String(q.soru),options:q.secenekler.map(String),answer:+q.dogru,level:q.zorluk,konu:q.konu||'',table:Array.isArray(q.tablo)?q.tablo:[],cozum:q.cozum||''}));
+  if(qs.length<10)throw new Error('Deneme sınavı oluşturulamadı ('+qs.length+' soru geldi). Tekrar dene.');
+  balance(qs);pk.tests.push({id:uid(),qs,res:null,created:today()});
+}
+$('vhGen').onclick=async()=>{
+  const ex=S.items.find(i=>i.id===$('vhExam').value);if(!ex){toast('Önce Takvim\'e sınav ekle');return}
+  let konular=$('vhKonu').value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);const fs=[...$('vhImg').files];
+  if(!konular.length&&!fs.length){toast('Konu yaz ya da öğretmen materyali ekle');return}
+  const msg=m=>$('vhMsg').textContent=m;$('vhGen').disabled=true;
+  const pk={id:uid(),examId:ex.id,ders:ex.ders,title:ex.title,konular,notes:'',created:today(),status:'taslak',summary:{konular:[],sonTekrar:[]},tests:[],read:false};
+  try{
+    if(fs.length){msg(`Öğretmen materyalleri inceleniyor (${fs.length} fotoğraf)…`);const content=[{type:'text',text:`[GÖREV: MATERYAL_ANALIZ]\nDers: ${ex.ders}. Sınav: ${ex.title}.${konular.length?' Velinin yazdığı konular: '+konular.join(', ')+'.':''}\nGörseller öğretmenin paylaştığı sınav konu listesi, haftalık konu özetleri, çalışma kâğıtları, örnek sorular ve etkinliklerdir. Hepsini eksiksiz incele. Sınav konularını çıkar; her konu için öğretmenin üzerinde durduğu kavramları, tanımları, örnekleri, kullandığı terimleri ve soru tarzlarını ayrıntılı not et. JSON: {"konular":["..."],"notlar":"ayrıntılı notlar"}`}];
+      for(const f of fs)content.push({type:'image_url',image_url:{url:await compress(f,1600)}});
+      const a=await llm([{role:'system',content:PK_SYS},{role:'user',content}]);pk.notes=String(a.notlar||'');if(!konular.length)konular=(a.konular||[]).map(String);pk.konular=konular}
+    if(!konular.length)throw new Error('Konu bulunamadı');
+    ex.konu=ex.konu||konular.join(', ');
+    for(let i=0;i<konular.length;i++){msg(`Konu anlatımı ${i+1}/${konular.length}: ${konular[i]}…`);
+      const r=await llm([{role:'system',content:PK_SYS},{role:'user',content:`[GÖREV: KONU_ANLATIM]
+KONU: ${konular[i]}
+Ders: ${ex.ders}. Sınav: ${ex.title}. Sınavın tüm konuları: ${konular.join(', ')}.
+${pk.notes?'ÖĞRETMEN MATERYALİ NOTLARI:\n'+pk.notes+'\n':''}${PK_SRC}
+Bu konu için öğrencinin tek başına okuyarak öğrenebileceği, eksiklerini tamamlayabileceği ve tekrar yapabileceği, ders kitabı niteliğinde ayrıntılı bir konu anlatımı yaz. Kısa özet değil; gereksiz yere kısaltma. Şunların hepsini içersin:
+temel kavramlar ve tanımlar; ayrıntılı ama 5. sınıf seviyesine uygun açıklamalar; kolaydan zora öğretici örnekler; günlük yaşamla ilişkilendirilmiş örnekler; önemli kurallar ve varsa istisnalar; birbirine karıştırılabilecek kavramların karşılaştırması (tablo ile); öğrencilerin sık yaptığı hatalar; soru çözme yöntemleri ve pratik ipuçları; ${pk.notes?'öğretmenin materyallerinde özellikle vurguladığı bilgiler; ':''}çözümlü örnek sorular; konu sonunda 4-6 soruluk "Kendini Dene".
+Kritik bilgileri renkli kutu bloklarıyla ayır: "dikkat" (SINAVDA DİKKAT: sınavda sorulma ihtimali yüksek bilgi ve kurallar), "hata" (SIK YAPILAN HATA), "puf" (PÜF NOKTASI: soruları kolay ve doğru çözme yöntemleri), "ornek" (ÇÖZÜMLÜ ÖRNEK)${pk.notes?', "ogretmen" (ÖĞRETMENİN VURGUSU: öğretmen materyallerinde özellikle üzerinde durulan bilgiler)':''}. Öğrenci sadece renkli kutuları okuyarak bile tekrar yapabilsin. Normal anlatım için "metin", madde listesi için "liste", karşılaştırma için "tablo" bloklarını kullan. Önemli kelimeleri **kalın** yaz.
+JSON: {"baslik":"${konular[i].replace(/"/g,'')}","bloklar":[{"tip":"metin|liste|tablo|dikkat|hata|puf|ornek|ogretmen","baslik":"","metin":"","maddeler":[],"tablo":[["",""]]}],"kendini_dene":[{"soru":"","cevap":""}]}`}]);
+      pk.summary.konular.push({baslik:r.baslik||konular[i],bloklar:r.bloklar||[],kendini_dene:r.kendini_dene||[]})}
+    msg('Sınav öncesi son tekrar hazırlanıyor…');
+    const st=await llm([{role:'system',content:PK_SYS},{role:'user',content:`[GÖREV: SON_TEKRAR]\nDers: ${ex.ders}. Konular: ${konular.join(', ')}.\n${pk.notes?'ÖĞRETMEN MATERYALİ NOTLARI:\n'+pk.notes+'\n':''}Sınavdan hemen önce okunacak "Sınav öncesi son tekrar – En kritik bilgiler" bölümünü hazırla: her konudan sınavda en çok dikkat edilmesi gereken bilgiler, sık hatalar ve püf noktaları. Sadece renkli kutu blokları kullan (dikkat, hata, puf${pk.notes?', ogretmen':''}). Önemli kelimeleri **kalın** yaz. JSON: {"bloklar":[{"tip":"dikkat|hata|puf|ogretmen","baslik":"","metin":"","maddeler":[]}]}`}]);
+    pk.summary.sonTekrar=st.bloklar||[];
+    msg('20 soruluk deneme sınavı hazırlanıyor…');await genTest(pk);
+    S.packs.unshift(pk);save();msg('');$('vhImg').value='';vhOpen=pk.id;renderVH();scrollTo(0,0);toast('Paket hazır. Kontrol edip Çınar\'a gönder.','pts');
+  }catch(e){msg('Hata: '+e.message)}
+  $('vhGen').disabled=false;
+};
+async function retest(id){const pk=S.packs.find(p=>p.id===id);if(!pk)return;const lt=pk.tests[pk.tests.length-1];
+  const wrong=lt&&lt.res?lt.qs.filter((q,i)=>lt.res.picks[i]!==q.answer):[];vhOpen=id;renderVH();toast('Yeni deneme hazırlanıyor…');
+  try{await genTest(pk,wrong);pk.askRetest=false;pk.status='gonderildi';S.notices.push(`🎯 ${pk.ders} için yeni bir 20 soruluk deneme hazır!`);save();renderVH();toast('Yeni test hazır ve Çınar\'a gönderildi','pts')}catch(e){toast('Hata: '+e.message)}}
+$('vhExam').onchange=()=>{const ex=S.items.find(i=>i.id===$('vhExam').value);$('vhKonu').value=ex&&ex.konu?ex.konu.split(/\s*,\s*/).join('\n'):''};
+function renderVH(){
+  const day=today(),exs=S.items.filter(i=>i.type==='sinav'&&i.date>=addDays(day,-1)).sort((a,b)=>a.date<b.date?-1:1);
+  const cur=$('vhExam').value;$('vhExam').innerHTML=exs.length?exs.map(i=>`<option value="${i.id}">${esc(i.ders)} · ${esc(i.title)} · ${esc(trDate(i.date))}</option>`).join(''):'<option value="">Takvimde yaklaşan sınav yok</option>';
+  if(cur&&exs.some(i=>i.id===cur))$('vhExam').value=cur;else if(exs[0]&&!$('vhKonu').value){$('vhExam').value=exs[0].id;$('vhKonu').value=(exs[0].konu||'').split(/\s*,\s*/).filter(Boolean).join('\n')}
+  const ST={taslak:['Taslak','var(--mut)'],gonderildi:['Çınar\'da','var(--g)']};
+  $('vhList').innerHTML=S.packs.length?S.packs.map(p=>{const lt=p.tests[p.tests.length-1],s=ST[p.status]||ST.taslak;return `<div class="card" style="border-color:${col(p.ders)}66"><div class="row sb"><div><b>${esc(p.ders)} · ${esc(p.title)}</b><div class="mut">${p.konular.length} konu · ${p.tests.length} deneme${lt&&lt.res?` · son: ${lt.res.ok}/${lt.qs.length}`:''}${p.read?' · özet okundu':''}</div></div><span class="pill" style="background:${s[1]};color:#fff">${s[0]}</span></div><div class="row" style="margin-top:8px"><button class="sec" data-vho="${p.id}">Aç</button>${p.status==='taslak'?`<button class="grn" data-vhs="${p.id}">Çınar'a gönder</button>`:''}<button class="sec" data-vhd="${p.id}">Sil</button></div></div>`}).join(''):'<p class="mut">Henüz paket yok.</p>';
+  $('vhList').querySelectorAll('[data-vho]').forEach(b=>b.onclick=()=>{vhOpen=b.dataset.vho;renderVH();scrollTo(0,0)});
+  $('vhList').querySelectorAll('[data-vhs]').forEach(b=>b.onclick=()=>sendPack(b.dataset.vhs));
+  $('vhList').querySelectorAll('[data-vhd]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Emin misin?';return}S.packs=S.packs.filter(p=>p.id!==b.dataset.vhd);save();renderVH()});
+  const pk=S.packs.find(p=>p.id===vhOpen);$('vhMain').classList.toggle('hide',!!pk);
+  if(!pk){$('vhView').innerHTML='';return}
+  const lt=pk.tests[pk.tests.length-1];
+  $('vhView').innerHTML=`<div class="row noprint" style="margin-top:16px"><button class="sec" id="vhBack">← Paketler</button>${pk.status==='taslak'?`<button class="grn" id="vhSend">Çınar'a gönder</button>`:'<span class="pill" style="background:var(--g);color:#fff">Çınar\'a gönderildi</span>'}<button class="sec" id="vhNew">Yeni 20 soruluk test</button><button class="sec" id="vhPrint">Yazdır / PDF</button></div>
+  <div class="card" style="background:${col(pk.ders)};color:#fff;border:0;text-align:center"><div style="font-size:15px;opacity:.9">Sınav hazırlık kitapçığı</div><h1>${esc(pk.ders)}</h1><div style="font-size:20px;font-weight:800">${esc(pk.title)}</div><div style="margin-top:6px">${esc(pk.konular.join(' · '))}</div><div style="margin-top:6px;opacity:.9">${esc(S.profile.name||'')} · ${esc(trDate(pk.created))}</div></div>
+  ${summaryHTML(pk)}
+  ${lt?`<div class="pk"><div class="card"><h3>📝 20 soruluk deneme sınavı</h3><div class="mut">Dağılım: ${['orta','zor','cok_zor'].map(z=>`${lt.qs.filter(q=>q.level===z).length} ${ZL[z][0].toLowerCase()}`).join(', ')}${lt.res?` · Çınar'ın sonucu: ${lt.res.ok}/${lt.qs.length}`:''}</div></div>${lt.qs.map((q,i)=>qHTML(q,i,{pick:lt.res?lt.res.picks[i]:undefined,showAns:false})).join('')}
+  <div class="card"><h3>🔑 Cevap anahtarı</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px">${lt.qs.map((q,i)=>`<b>${i+1}. ${LET[q.answer]}</b>`).join('')}</div></div>
+  <div class="card"><h3>🧩 Açıklamalı çözümler</h3>${lt.qs.map((q,i)=>`<div class="bx ornek"><b>Soru ${i+1} · Doğru cevap: ${LET[q.answer]} · ${(ZL[q.level]||ZL.orta)[0]}</b>${md(q.cozum)}</div>`).join('')}</div></div>`:''}`;
+  $('vhBack').onclick=()=>{vhOpen=null;renderVH()};
+  const sd=$('vhSend');if(sd)sd.onclick=()=>sendPack(pk.id);
+  $('vhNew').onclick=()=>retest(pk.id);
+  $('vhPrint').onclick=()=>{try{window.print()}catch(e){toast('Yazdırma bu görünümde desteklenmiyor')}};
+}
+function sendPack(id){const pk=S.packs.find(p=>p.id===id);if(!pk)return;pk.status='gonderildi';S.notices.push(`🎯 ${pk.ders} · ${pk.title} için sınav paketin hazır: konu özeti ve 20 soruluk deneme!`);save();toast('Çınar\'a gönderildi','pts');renderVH()}
+
+/* öğrenci tarafı */
+function renderPK(){
+  const el=$('pkArea');const list=S.packs.filter(p=>p.status==='gonderildi');
+  let pk=list.find(p=>p.id===pkOpen);
+  if(!pk){el.innerHTML=list.length?list.map(p=>`<div class="card" style="border-color:${col(p.ders)}"><b>🎯 ${esc(p.ders)} · ${esc(p.title)}</b><div class="mut">${esc(p.konular.join(', '))}</div><button style="margin-top:8px;background:${col(p.ders)}" data-op="${p.id}">Aç</button></div>`).join(''):'<div class="card"><b>Henüz sınav paketi yok.</b><p class="mut">Velin yaklaşan sınavın için paket hazırlayınca burada görünecek.</p></div>';
+    el.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{pkOpen=b.dataset.op;pkTab=S.packs.find(p=>p.id===pkOpen).read?'test':'ozet';renderPK();scrollTo(0,0)});return}
+  const lt=pk.tests[pk.tests.length-1];
+  let h=`<div class="row" style="margin-top:16px"><button class="sec" id="pkBack">← Paketler</button></div><div class="card" style="background:${col(pk.ders)};color:#fff;border:0"><b style="font-size:20px">🎯 ${esc(pk.ders)} · ${esc(pk.title)}</b><div>${esc(pk.konular.join(' · '))}</div></div>
+  <div class="seg"><button data-pt="ozet" class="${pkTab==='ozet'?'on':''}">📘 Konu özeti</button><button data-pt="test" class="${pkTab==='test'?'on':''}">📝 Deneme sınavı</button></div>`;
+  if(pkTab==='ozet'){h+=summaryHTML(pk)+(pk.read?'<div class="card">✓ Özeti okudun. Şimdi deneme sınavına geç!</div>':`<button class="grn" id="pkRead" style="width:100%;margin:10px 0">Özeti okudum ✓ +${P.pkOzet} XP</button>`)}
+  else if(lt&&!lt.res){h+=`<div class="card"><b>20 soru · süre sınırı yok</b><div class="mut">Hatasız bitirirsen +${P.pkTam} XP, 1 yanlışla +${P.pkBir} XP. Acele etme, her soruyu dikkatle oku.</div></div>`+lt.qs.map((q,i)=>qHTML(q,i,{pick:pkPick[i],showAns:false,interactive:true})).join('')+`<button class="acc" id="pkFin" style="width:100%;margin-bottom:10px">Sınavı bitir</button>`}
+  else if(lt){h+=resultHTML(pk,lt)}
+  el.innerHTML=h;
+  $('pkBack').onclick=()=>{pkOpen=null;renderPK()};
+  el.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{pkTab=b.dataset.pt;renderPK();scrollTo(0,0)});
+  const rd=$('pkRead');if(rd)rd.onclick=()=>{pk.read=true;save();award(P.pkOzet,'Sınav paketi özeti okundu');const d=today(),{tasks}=buildPlan(d),t=tasks.find(x=>x.id===`pko-${pk.id}-${d}`);if(t)markDone(t.id,t.min);else markDone(`pko-${pk.id}-${d}`,25);pkTab='test';renderPK();render();scrollTo(0,0)};
+  el.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{pkPick[b.dataset.pq]=+b.dataset.po;b.parentElement.querySelectorAll('[data-pq]').forEach(x=>x.classList.toggle('sel',x===b))});
+  const fn=$('pkFin');if(fn)fn.onclick=()=>finishPK(pk,lt);
+  const ag=$('pkAgainTab');if(ag)ag.onclick=()=>{pkTab='ozet';renderPK();scrollTo(0,0)};
+}
+function finishPK(pk,lt){
+  const blank=lt.qs.filter((q,i)=>pkPick[i]===undefined).length;
+  if(blank&&!pkWarn){pkWarn=true;toast(`${blank} soru boş. Yine de bitirmek için tekrar bas.`);return}
+  pkWarn=false;const picks=lt.qs.map((q,i)=>pkPick[i]===undefined?null:pkPick[i]);const ok=lt.qs.filter((q,i)=>picks[i]===q.answer).length,wr=lt.qs.length-ok,d=today();
+  lt.res={ok,picks,date:d};pkPick={};
+  lt.qs.forEach((q,i)=>{if(picks[i]!==q.answer)S.wrongs.push({id:uid(),ders:pk.ders,konu:q.konu,src:`Sınav paketi · ${pk.title} · Soru ${i+1}`,q:q.q,options:q.options,answer:q.answer,explanation:q.cozum,stage:0,due:addDays(d,1)})});
+  S.stats.tests++;track(pk.ders,ok,lt.qs.length);if(!wr)S.stats.perfect=true;S.log[d]=(S.log[d]||0)+35;
+  if(wr>=2)pk.askRetest=true;
+  const {tasks}=buildPlan(d),t=tasks.find(x=>x.id===`pkt-${pk.id}-${d}`);
+  save();
+  if(!wr){award(P.pkTam,`${pk.ders} denemesi hatasız! 🏆`);confetti(120)}else if(wr===1)award(P.pkBir,`${pk.ders} denemesi: sadece 1 yanlış!`);else award(ok*P.pkDogru,`${pk.ders} denemesi: ${ok}/${lt.qs.length}`);
+  markDone(t?t.id:`pkt-${pk.id}-${d}`,0);
+  renderPK();render();scrollTo(0,0);
+}
+function resultHTML(pk,lt){const r=lt.res,wr=lt.qs.length-r.ok;
+  const byK={};lt.qs.forEach((q,i)=>{const k=q.konu||'Genel';byK[k]=byK[k]||[0,0];byK[k][1]++;if(r.picks[i]===q.answer)byK[k][0]++});
+  const wrongQ=lt.qs.map((q,i)=>[q,i]).filter(([q,i])=>r.picks[i]!==q.answer);
+  return `<div class="card" style="text-align:center"><div class="score">${r.ok} / ${lt.qs.length}</div><b style="font-size:20px">${!wr?'🏆 Hatasız! Muhteşem bir maç çıkardın!':wr===1?'🥈 Sadece 1 yanlış, harika!':'💪 İyi deneme! Yanlışlarından öğrenelim.'}</b><p>${!wr?`+${P.pkTam} XP kazandın.`:wr===1?`+${P.pkBir} XP kazandın.`:`+${r.ok*P.pkDogru} XP kazandın. Yanlışların tekrar defterine eklendi; velin senin için yeni bir test hazırlayabilir.`}</p></div>
+  <div class="card"><b>Konulara göre sonuç</b>${Object.entries(byK).map(([k,v])=>`<div class="hb" style="grid-template-columns:minmax(0,1fr) 40% 3.5em"><span>${esc(k)}</span><div class="bar"><i style="width:${Math.round(v[0]/v[1]*100)}%;background:${v[0]===v[1]?'var(--g)':v[0]/v[1]>=.6?'var(--y)':'var(--bad)'}"></i></div><b>${v[0]}/${v[1]}</b></div>`).join('')}</div>
+  ${wrongQ.length?`<h2>🧩 Çözüm özeti: yanlışların tek tek</h2>${wrongQ.map(([q,i])=>`<div class="card q" style="border-color:var(--bad)"><div class="mut">Soru ${i+1} · ${esc(q.konu||'')}</div><div class="qt">${md(q.q)}</div>${tbl(q.table)}<div class="opt wrong" style="cursor:default">Senin cevabın: ${r.picks[i]==null?'boş':LET[r.picks[i]]+') '+md(q.options[r.picks[i]])}</div><div class="opt right" style="cursor:default">Doğru cevap: ${LET[q.answer]}) ${md(q.options[q.answer])}</div><div class="bx ornek"><b>✅ AÇIKLAMA</b>${md(q.cozum)}</div></div>`).join('')}`:''}
+  <details class="card"><summary><b>Tüm sorular ve cevapların</b></summary>${lt.qs.map((q,i)=>qHTML(q,i,{pick:r.picks[i],showAns:true})).join('')}</details>
+  <button class="sec" id="pkAgainTab" style="width:100%;margin-bottom:10px">📘 Konu özetine dön</button>`}
 
 /* ---------- demo seed ---------- */
 if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.profile.apiKey='demo';S.veli.pin='1234';
