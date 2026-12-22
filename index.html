@@ -1173,7 +1173,7 @@ async function syncStart(){
   }catch(e){syMsg(e.message)}
 }
 async function syAuth(up){
-  const url=$('syUrl').value.trim().replace(/\/$/,''),key=$('syKey').value.trim(),em=$('syMail').value.trim(),pw=$('syPass').value;
+  let url=$('syUrl').value.trim().replace(/\/+$/,'').toLowerCase().replace(/\.supabase\.com$/,'.supabase.co');if(!/^https?:\/\//.test(url))url='https://'+url;$('syUrl').value=url;const _u=url,key=$('syKey').value.trim(),em=$('syMail').value.trim(),pw=$('syPass').value;
   if(!url||!key||!em||!pw){syMsg('Tüm alanları doldur');return}
   try{localStorage.setItem('cinar_sync',JSON.stringify({url,key,email:em}))}catch(e){}
   sb=null;window.supabase=window.supabase||undefined;
