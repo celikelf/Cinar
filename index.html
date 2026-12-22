@@ -50,6 +50,7 @@ header{color:#fff;padding:calc(16px + env(safe-area-inset-top)) 0 20px;position:
 header::before{content:"";position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;border:3px solid rgba(255,255,255,.35);border-radius:50%;box-shadow:0 0 0 999px transparent;pointer-events:none}
 header .pitchline{position:absolute;left:50%;top:0;bottom:0;border-left:3px solid rgba(255,255,255,.35);pointer-events:none}
 header.veli{background:var(--navy)}
+header.photo{background:var(--hdrimg) center/cover no-repeat}header.photo::before,header.photo .pitchline{display:none}header.photo .lvl{background:rgba(0,0,0,.45)}header.photo #hello,header.photo h1{text-shadow:0 2px 8px rgba(0,0,0,.6)}
 header.veli::before{display:none}header.veli .pitchline{display:none}
 body.hasbg::before{content:"";position:fixed;inset:0;background:var(--bgimg) center/cover no-repeat;opacity:.22;z-index:-1;pointer-events:none}
 header .wrap{position:relative;z-index:1}
@@ -82,7 +83,8 @@ header .wrap{position:relative;z-index:1}
   <div class="wrap">
     <div class="row sb" style="align-items:flex-start">
       <div><div id="hello" style="font-weight:800"></div><h1 id="htitle">Maç günü! Bugün ne çalışıyoruz?</h1></div>
-      <button class="hbtn" id="modeBtn">👤 Veli</button>
+      <div class="row" style="gap:6px"><button class="hbtn" id="hdrBtn" aria-label="Başlık fotoğrafını değiştir" title="Başlık fotoğrafı">🖼️</button><button class="hbtn" id="modeBtn">👤 Veli</button></div>
+      <input type="file" id="hdrIn" accept="image/*" class="hide">
     </div>
     <div id="hStu">
       <div class="lvl" data-go="puan" role="button" tabindex="0">
@@ -201,10 +203,11 @@ nav.veli button.on{background:var(--navy)}
 .cd .dn{font-size:14px;text-align:left}
 .cd .ev{display:flex;flex-wrap:wrap;gap:2px}
 .cd em{font-style:normal;font-size:10px;line-height:1.35;padding:1px 4px;border-radius:6px;background:var(--dc,#888);color:#fff;white-space:nowrap;overflow:hidden;max-width:100%}
+.cd em i{font-style:normal;margin-right:2px}
 .cd em.hw{background:color-mix(in srgb,var(--dc,#888) 28%,var(--card));color:var(--ink)}
 .cd.td{border-color:#22c55e}.cd.sl{background:#22c55e;color:#04220f}
 .cdet{margin-top:12px}
-@media(max-width:600px){.cd{min-height:46px;padding:3px}.cd em{font-size:0;width:9px;height:9px;padding:0;border-radius:50%}.cd em.ex{width:12px;height:12px}}
+@media(max-width:600px){.cd{min-height:46px;padding:3px}.cd em{font-size:0;width:9px;height:9px;padding:0;border-radius:50%}.cd em.ex{width:auto;height:auto;font-size:13px;background:none!important;padding:0}.cd em.ex span{display:none}.cd em i{margin:0}}
 </style>
 <section id="v-takvim" class="hide">
   <h2>Fikstür: sınavlarım ve ödevlerim</h2>
@@ -239,6 +242,7 @@ nav.veli button.on{background:var(--navy)}
     </div>
   </div>
   <button class="sec" id="tutBtn2" style="width:100%">❓ Nasıl oynanır? XP, kartlar ve ödüller</button>
+  <div class="row" style="margin-top:8px"><button class="sec" id="hdrBtn2" style="flex:1">🖼️ Başlık fotoğrafımı değiştir</button><button class="sec" id="hdrDel">Saha görünümüne dön</button></div>
   <h2>Ödül mağazası</h2>
   <p class="mut" id="capNote"></p>
   <div id="myReq"></div>
@@ -316,6 +320,7 @@ nav.veli button.on{background:var(--navy)}
   <div class="card">
     <div class="grid">
       <div><label for="iType">Tür</label><select id="iType"><option value="sinav">Sınav</option><option value="odev">Ödev</option></select></div>
+      <div id="iStW"><label for="iSt">Sınav tipi</label><select id="iSt" class="stSel"></select></div>
       <div><label for="iDers">Ders</label><select id="iDers" class="dersSel"></select></div>
       <div><label for="iDate">Tarih</label><input id="iDate" type="date"></div>
     </div>
@@ -587,10 +592,11 @@ function buildPlan(day){
     if(it.type==='sinav'&&d>=1&&d<=10){
       const konu=it.konu||it.title,L=matchTests(it).filter(x=>!used.has(x.t.id));
       let a,act,extra={};
-      if(d%2===0&&d>3){a=`Konu özeti: ${konu.split(',')[0]}`;act='ozet'}
+      if(it.stype==='bilfen_sozlu'){a=d<=2?'Sözlü provası: konuları yüksek sesle anlat':`Sözlü hazırlık: ${konu.split(',')[0]} özetini çalış`;act='ozet'}
+      else if(d%2===0&&d>3){a=`Konu özeti: ${konu.split(',')[0]}`;act='ozet'}
       else if(L.length){const x=L[Math.min(off,L.length-1)];used.add(x.t.id);a=`${x.t.konu} · Test ${x.t.no}`;act='kitap';extra={book:x.b.id,test:x.t.id,sub2:x.b.ad}}
       else{a=d===1?'Genel tekrar + deneme testi':'Deneme testi çöz';act='test'}
-      t.push({id:`sinav-${it.id}-${day}`,kind:'Sınav hazırlık',c:col(it.ders),title:`${it.ders}: ${a}`,sub:`${it.title} · ${d} gün kaldı${extra.sub2?' · '+extra.sub2:''}`,min:d<=2?25:20,pr:1.5+d/2,act,ders:it.ders,konu,...extra});
+      t.push({id:`sinav-${it.id}-${day}`,kind:`${stOf(it).ic} Sınav hazırlık`,c:col(it.ders),title:`${it.ders}: ${a}`,sub:`${stOf(it).ad} · ${it.title} · ${d} gün kaldı${extra.sub2?' · '+extra.sub2:''}`,min:d<=2?25:20,pr:1.5+d/2,act,ders:it.ders,konu,...extra});
     }
   }
   {const dt=dailyTest(day,off,used,t);if(dt)t.push(dt)}
@@ -625,7 +631,7 @@ function seg(k){document.querySelectorAll('[data-seg]').forEach(x=>x.classList.t
 
 /* ---------- render: student ---------- */
 function render(){
-  checkUnlocks();
+  checkUnlocks();applyHdr();
   const day=today(),p=S.profile,tot=S.pts.total,li=lvOf(tot),lv=LV[li],nx=LV[li+1];
   $('hello').textContent=`${mode==='veli'?'':'Merhaba '+(p.name||'')+'! · '}${trDate(day)}`;
   const pct=nx?Math.round((tot-lv[0])/(nx[0]-lv[0])*100):100,nxt=nx?`${nx[0]-tot} XP sonra: ${nx[2]} ${nx[1]} kartı`:'En üst kart: Efsane!';
@@ -645,7 +651,7 @@ function render(){
   $('packCards').innerHTML=aps.map(p=>{const lt=p.tests[p.tests.length-1];return `<div class="card" style="background:${col(p.ders)};color:#fff;border:0"><b style="font-size:19px">🎯 Sınav paketi: ${esc(p.ders)} · ${esc(p.title)}</b><div style="opacity:.95">${p.read?(lt&&!lt.res?'Özeti okudun. Sıra 20 soruluk denemede!':'Deneme bitti, sonuçlarına bak.'):'Velin senin için konu özeti ve deneme sınavı hazırladı.'}</div><button class="gold" data-pko="${p.id}" style="margin-top:8px">Aç</button></div>`}).join('');
   $('packCards').querySelectorAll('[data-pko]').forEach(b=>b.onclick=()=>{pkOpen=b.dataset.pko;go('calis');seg('H')});
   const pend=S.items.filter(i=>i.type==='sinav'&&i.date<=day&&i.score==null&&i.pending==null&&diff(i.date,day)<=21);
-  $('examPrompt').innerHTML=pend.map(i=>`<div class="card prompt"><b>📝 ${esc(i.ders)} sınavın nasıl geçti?</b><div class="mut">${esc(i.title)} · ${esc(trDate(i.date))}. Notunu gir, velin onaylayınca XP kazan. 100 alırsan +100 XP ekstra!</div><div class="row" style="margin-top:8px"><input type="number" min="0" max="100" inputmode="numeric" placeholder="Not" style="width:110px" id="sc-${i.id}"><button class="grn" data-sc="${i.id}">Gönder</button></div></div>`).join('');
+  $('examPrompt').innerHTML=pend.map(i=>`<div class="card prompt"><b>${stOf(i).ic} ${esc(i.ders)} ${esc(stOf(i).ad)} nasıl geçti?</b><div class="mut">${esc(i.title)} · ${esc(trDate(i.date))}. Notunu gir, velin onaylayınca XP kazan. 100 alırsan +100 XP ekstra!</div><div class="row" style="margin-top:8px"><input type="number" min="0" max="100" inputmode="numeric" placeholder="Not" style="width:110px" id="sc-${i.id}"><button class="grn" data-sc="${i.id}">Gönder</button></div></div>`).join('');
   $('examPrompt').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>sendScore(b.dataset.sc,$('sc-'+b.dataset.sc).value));
 
   const {tasks,total,skipped}=buildPlan(day),done=S.done[day]||[],nd=done.filter(d=>tasks.some(t=>t.id===d)).length;
@@ -664,7 +670,7 @@ function render(){
 
   const its=[...S.items].filter(i=>i.date>=addDays(day,-14)).sort((a,b)=>a.date<b.date?-1:1);
   drawCal('stu');
-  $('stuItems').innerHTML=its.length?its.map(i=>`<div class="card" style="border-color:${col(i.ders)}66"><span class="pill" style="background:${col(i.ders)};color:#fff">${i.type==='sinav'?'Sınav':'Ödev'}</span> <b>${esc(i.ders)}</b> · ${esc(i.title)}<div class="mut">${esc(trDate(i.date))}${i.konu?' · '+esc(i.konu):''}</div>${i.score!=null?`<div style="font-weight:900">Not: ${i.score} ${i.score===100?'🥇':''}</div>`:i.pending!=null?`<div class="mut">Not ${i.pending} · veli onayı bekleniyor</div>`:''}</div>`).join(''):'<p class="mut">Henüz kayıt yok.</p>';
+  $('stuItems').innerHTML=its.length?its.map(i=>`<div class="card" style="border-color:${col(i.ders)}66">${tagHTML(i)} <b>${esc(i.ders)}</b> · ${esc(i.title)}<div class="mut">${esc(trDate(i.date))}${i.konu?' · '+esc(i.konu):''}</div>${i.score!=null?`<div style="font-weight:900">Not: ${i.score} ${i.score===100?'🥇':''}</div>`:i.pending!=null?`<div class="mut">Not ${i.pending} · veli onayı bekleniyor</div>`:''}</div>`).join(''):'<p class="mut">Henüz kayıt yok.</p>';
 
   const ws=[...S.wrongs].sort((a,b)=>a.due<b.due?-1:1);
   $('wrongList').innerHTML=ws.length?ws.map(w=>`<div class="card" style="border-color:${col(w.ders)}66"><div class="row sb"><span class="pill" style="background:${col(w.ders)};color:#fff">${esc(w.ders)}${w.konu?' · '+esc(w.konu):''}</span><span class="mut">${w.stage>=3?'✓ Öğrenildi':'Sonraki: '+esc(trDate(w.due))} · ${'●'.repeat(w.stage)}${'○'.repeat(Math.max(0,3-w.stage))}</span></div><div style="margin-top:6px">${w.src?`<span class="mut">📖 ${esc(w.src)}</span><br>`:''}${esc(w.q)}</div></div>`).join(''):'<p class="mut">Yanlış defterin boş.</p>';
@@ -989,24 +995,24 @@ function renderVItems(){
   drawCal('veli');
   const day=today(),items=[...S.items].sort((a,b)=>a.date<b.date?-1:1).filter(i=>i.date>=addDays(day,-21)||i.id===editItem);
   $('itemList').innerHTML=items.length?items.map(i=>{
-    if(i.id===editItem){const opts=[...new Set([...DERSLER,i.ders])];return `<div class="card" id="it-${i.id}" style="border-color:var(--o)"><b>Düzenle</b><div class="grid"><div><label for="eT">Tür</label><select id="eT"><option value="sinav" ${i.type==='sinav'?'selected':''}>Sınav</option><option value="odev" ${i.type==='odev'?'selected':''}>Ödev</option></select></div><div><label for="eD">Ders</label><select id="eD">${opts.map(d=>`<option ${d===i.ders?'selected':''}>${esc(d)}</option>`).join('')}</select></div><div><label for="eDt">Tarih</label><input id="eDt" type="date" value="${esc(i.date)}"></div></div><label for="eTi">Başlık</label><input id="eTi" value="${esc(i.title)}"><label for="eK">Konular (virgülle)</label><input id="eK" value="${esc(i.konu||'')}"><div class="row" style="margin-top:10px"><button id="eSave">Kaydet</button><button class="sec" id="eCancel">Vazgeç</button></div></div>`}
+    if(i.id===editItem){const opts=[...new Set([...DERSLER,i.ders])];return `<div class="card" id="it-${i.id}" style="border-color:var(--o)"><b>Düzenle</b><div class="grid"><div><label for="eT">Tür</label><select id="eT"><option value="sinav" ${i.type==='sinav'?'selected':''}>Sınav</option><option value="odev" ${i.type==='odev'?'selected':''}>Ödev</option></select></div><div><label for="eD">Ders</label><select id="eD">${opts.map(d=>`<option ${d===i.ders?'selected':''}>${esc(d)}</option>`).join('')}</select></div><div><label for="eDt">Tarih</label><input id="eDt" type="date" value="${esc(i.date)}"></div><div><label for="eSt">Sınav tipi</label><select id="eSt">${stOpts(i.stype)}</select></div></div><label for="eTi">Başlık</label><input id="eTi" value="${esc(i.title)}"><label for="eK">Konular (virgülle)</label><input id="eK" value="${esc(i.konu||'')}"><div class="row" style="margin-top:10px"><button id="eSave">Kaydet</button><button class="sec" id="eCancel">Vazgeç</button></div></div>`}
     const m=i.type==='sinav'&&i.date>=day?matchTests(i):[];
-    return `<div class="card" id="it-${i.id}" style="border-color:${col(i.ders)}66"><div class="row sb"><div><span class="pill" style="background:${col(i.ders)};color:#fff">${i.type==='sinav'?'Sınav':'Ödev'}</span> <b>${esc(i.ders)}</b> · ${esc(i.title)}<div class="mut">${esc(trDate(i.date))} · ${esc(i.source||'')}${i.score!=null?' · Not: '+i.score:''}</div>${i.konu?`<div style="font-size:15px;margin-top:2px">Konular: ${esc(i.konu)}</div>`:''}</div><div class="row"><button class="sec" data-ei="${i.id}">Düzenle</button><button class="sec" data-del="${i.id}">Sil</button></div></div>
+    return `<div class="card" id="it-${i.id}" style="border-color:${col(i.ders)}66"><div class="row sb"><div>${tagHTML(i)} <b>${esc(i.ders)}</b> · ${esc(i.title)}<div class="mut">${esc(trDate(i.date))} · ${esc(i.source||'')}${i.score!=null?' · Not: '+i.score:''}</div>${i.konu?`<div style="font-size:15px;margin-top:2px">Konular: ${esc(i.konu)}</div>`:''}</div><div class="row"><button class="sec" data-ei="${i.id}">Düzenle</button><button class="sec" data-del="${i.id}">Sil</button></div></div>
     ${i.type==='sinav'&&i.date>=day?`<div class="mut" style="margin-top:6px">${m.length?'📚 Plana girecek testler: '+m.map(x=>esc(`${x.t.konu} T${x.t.no}`)).join(', '):'Eşleşen kitap testi yok, yapay zekâ testi planlanır.'}</div>`:''}</div>`}).join(''):'<p class="mut">Henüz kayıt yok.</p>';
   $('itemList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Emin misin?';return}S.items=S.items.filter(i=>i.id!==b.dataset.del);save();render()});
   $('itemList').querySelectorAll('[data-ei]').forEach(b=>b.onclick=()=>{editItem=b.dataset.ei;renderVItems();const c=$('it-'+editItem);c&&c.scrollIntoView({block:'center'})});
-  const sv=$('eSave');if(sv){sv.onclick=()=>{const i=S.items.find(x=>x.id===editItem);if(!i)return;const dt=$('eDt').value;if(!dt){toast('Tarih seç');return}Object.assign(i,{type:$('eT').value,ders:$('eD').value,date:dt,title:$('eTi').value.trim()||i.title,konu:$('eK').value.trim()});editItem=null;save();toast('Kaydedildi, plan güncellendi');render()};$('eCancel').onclick=()=>{editItem=null;renderVItems()}}
+  const sv=$('eSave');if(sv){sv.onclick=()=>{const i=S.items.find(x=>x.id===editItem);if(!i)return;const dt=$('eDt').value;if(!dt){toast('Tarih seç');return}Object.assign(i,{stype:$('eT').value==='sinav'?$('eSt').value:undefined,type:$('eT').value,ders:$('eD').value,date:dt,title:$('eTi').value.trim()||i.title,konu:$('eK').value.trim()});editItem=null;save();toast('Kaydedildi, plan güncellendi');render()};$('eCancel').onclick=()=>{editItem=null;renderVItems()}}
 }
 let editItem=null,calOff={stu:0,veli:0},calSel={stu:null,veli:null};
 function calHTML(k){const t=today(),b=parse(t),m=new Date(b.getFullYear(),b.getMonth()+calOff[k],1),y=m.getFullYear(),mo=m.getMonth(),first=(m.getDay()+6)%7,dim=new Date(y,mo+1,0).getDate(),sel=calSel[k]||t;
   let c='';for(let i=0;i<first;i++)c+='<div></div>';
   for(let d=1;d<=dim;d++){const ds=ymd(new Date(y,mo,d)),its=S.items.filter(x=>x.date===ds).sort((a,b)=>a.type<b.type?1:-1);
-    c+=`<button class="cd ${ds===t?'td':''} ${ds===sel?'sl':''}" data-cd="${ds}" aria-label="${esc(trDate(ds))}${its.length?', '+its.length+' kayıt':''}"><span class="dn">${d}</span><span class="ev">${its.slice(0,3).map(x=>`<em class="${x.type==='sinav'?'ex':'hw'}" style="--dc:${col(x.ders)}">${x.type==='sinav'?'⚽ ':''}${esc(x.ders.slice(0,3))}</em>`).join('')}${its.length>3?`<em>+${its.length-3}</em>`:''}</span></button>`}
+    c+=`<button class="cd ${ds===t?'td':''} ${ds===sel?'sl':''}" data-cd="${ds}" aria-label="${esc(trDate(ds))}${its.length?', '+its.length+' kayıt':''}"><span class="dn">${d}</span><span class="ev">${its.slice(0,3).map(x=>`<em class="${x.type==='sinav'?'ex':'hw'}" style="--dc:${x.type==='sinav'?stOf(x).c:col(x.ders)}" title="${esc(x.type==='sinav'?stOf(x).ad:'Ödev')}">${x.type==='sinav'?`<i>${stOf(x).ic}</i>`:''}<span>${esc(x.ders.slice(0,3))}</span></em>`).join('')}${its.length>3?`<em>+${its.length-3}</em>`:''}</span></button>`}
   const di=S.items.filter(x=>x.date===sel);
   return `<div class="card"><div class="row sb"><button class="sec" data-cm="-1" aria-label="Önceki ay">‹</button><b style="font-size:19px">${esc(m.toLocaleDateString('tr-TR',{month:'long',year:'numeric'}))}</b><button class="sec" data-cm="1" aria-label="Sonraki ay">›</button></div>
   <div class="cg">${['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(x=>`<div class="wd">${x}</div>`).join('')}${c}</div>
-  <div class="mut" style="margin-top:6px">⚽ dolu renk: sınav · açık renk: ödev</div>
-  <div class="cdet"><b>${esc(trDate(sel))}</b>${di.length?di.map(x=>`<div class="row sb" style="padding:6px 0;border-top:1px solid var(--line)"><span><span class="pill" style="background:${col(x.ders)};color:#fff">${x.type==='sinav'?'Sınav':'Ödev'}</span> <b>${esc(x.ders)}</b> · ${esc(x.title)}${x.konu?`<span class="mut"> · ${esc(x.konu)}</span>`:''}</span>${k==='veli'?`<button class="sec" data-ed="${x.id}">Düzenle</button>`:''}</div>`).join(''):'<div class="mut">Bu gün boş.</div>'}</div></div>`}
+  <div class="mut" style="margin-top:6px">${Object.values(STYPE).map(s=>`${s.ic} ${s.ad}`).join(' · ')} · açık renk: ödev</div>
+  <div class="cdet"><b>${esc(trDate(sel))}</b>${di.length?di.map(x=>`<div class="row sb" style="padding:6px 0;border-top:1px solid var(--line)"><span>${tagHTML(x)} <b>${esc(x.ders)}</b> · ${esc(x.title)}${x.konu?`<span class="mut"> · ${esc(x.konu)}</span>`:''}</span>${k==='veli'?`<button class="sec" data-ed="${x.id}">Düzenle</button>`:''}</div>`).join(''):'<div class="mut">Bu gün boş.</div>'}</div></div>`}
 function drawCal(k){const el=$(k==='stu'?'stuCal':'vCal');if(!el)return;el.innerHTML=calHTML(k);
   el.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{calSel[k]=b.dataset.cd;drawCal(k)});
   el.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{calOff[k]+=+b.dataset.cm;drawCal(k)});
@@ -1024,13 +1030,14 @@ $('avIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Foto�
 $('bgIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Fotoğraf işleniyor…');try{S.bgData=await drawTo(f,1100,1100,false,.6);save();await loadMedia();toast('Arka plan eklendi','pts')}catch(err){toast('Yüklenemedi: '+err.message)}e.target.value=''};
 $('avDel').onclick=()=>{S.avatarData='';save();loadMedia();render()};$('bgDel').onclick=()=>{S.bgData='';save();loadMedia()};
 $('iDate').value=addDays(today(),7);
-$('addItem').onclick=()=>{const it={id:uid(),type:$('iType').value,ders:$('iDers').value,title:$('iTitle').value.trim()||($('iType').value==='sinav'?'Sınav':'Ödev'),konu:$('iKonu').value.trim(),date:$('iDate').value,done:false,source:'Elle'};if(!it.date){toast('Tarih seç');return}S.items.push(it);save();$('iTitle').value='';$('iKonu').value='';render();toast('Eklendi')};
+$('iType').onchange=()=>$('iStW').classList.toggle('hide',$('iType').value!=='sinav');
+$('addItem').onclick=()=>{const it={id:uid(),stype:$('iType').value==='sinav'?$('iSt').value:undefined,type:$('iType').value,ders:$('iDers').value,title:$('iTitle').value.trim()||($('iType').value==='sinav'?STYPE[$('iSt').value].ad:'Ödev'),konu:$('iKonu').value.trim(),date:$('iDate').value,done:false,source:'Elle'};if(!it.date){toast('Tarih seç');return}S.items.push(it);save();$('iTitle').value='';$('iKonu').value='';render();toast('Eklendi')};
 let imp=[];
-const EXTRACT=`Ders adını mümkünse şu listeden biriyle eşle: ${DERSLER.join(', ')}; listede yoksa dersin kendi adını yaz (ör. Almanca, Bilişim). Sınavlarda konuları mutlaka yaz. JSON: {"items":[{"type":"sinav|odev","ders":"...","title":"kısa başlık","konu":"konular, virgülle","date":"YYYY-MM-DD"}]}`;
+const EXTRACT=`Ders adını mümkünse şu listeden biriyle eşle: ${DERSLER.join(', ')}; listede yoksa dersin kendi adını yaz (ör. Almanca, Bilişim). Sınavlarda konuları mutlaka yaz. Sınavlar için "stype" alanını doldur: "meb_yazili" (MEB ortak/okul yazılı sınavı, dönem yazılısı), "bilfen_yazili" (Bilfen yazılısı), "bilfen_test" (Bilfen test, tarama, deneme, quiz), "bilfen_sozlu" (sözlü sınav, sunum, performans sözlüsü). Emin değilsen yazılılar için "meb_yazili", testler için "bilfen_test" seç. JSON: {"items":[{"type":"sinav|odev","stype":"meb_yazili|bilfen_yazili|bilfen_test|bilfen_sozlu","ders":"...","title":"kısa başlık","konu":"konular, virgülle","date":"YYYY-MM-DD"}]}`;
 function showImport(list,src){
   imp=list.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)).map(x=>({...x,src}));
-  $('impPrev').innerHTML=imp.length?`<h2>Bulunanlar (${imp.length})</h2>`+imp.map((x,i)=>`<label class="card row" style="color:var(--ink);font-size:16px;font-weight:600;margin:8px 0"><input type="checkbox" checked data-i="${i}" style="width:24px;min-height:24px"> <span><b>${x.type==='sinav'?'Sınav':'Ödev'} · ${esc(x.ders)}</b> · ${esc(x.title)}<br><span class="mut">${esc(x.date)}${x.konu?' · '+esc(x.konu):''}</span></span></label>`).join('')+'<button id="impOk" class="grn">Seçilenleri takvime ekle</button>':'<p class="mut">Tarih bulunamadı.</p>';
-  const ok=$('impOk');if(ok)ok.onclick=()=>{$('impPrev').querySelectorAll('input:checked').forEach(c=>{const x=imp[+c.dataset.i];const dup=S.items.find(y=>y.ders===x.ders&&y.date===x.date&&y.type===x.type);if(dup){if(x.konu&&!dup.konu)dup.konu=x.konu;return}S.items.push({id:uid(),type:x.type==='odev'?'odev':'sinav',ders:x.ders||DERSLER[0],title:x.title||'',konu:x.konu||'',date:x.date,done:false,source:x.src})});if(src==='Classroom')S.gcPending=[];save();$('impPrev').innerHTML='';render();toast('Takvime eklendi, plan güncellendi')};
+  $('impPrev').innerHTML=imp.length?`<h2>Bulunanlar (${imp.length})</h2>`+imp.map((x,i)=>`<label class="card row" style="color:var(--ink);font-size:16px;font-weight:600;margin:8px 0"><input type="checkbox" checked data-i="${i}" style="width:24px;min-height:24px"> <span style="flex:1"><b>${x.type==='sinav'?(STYPE[x.stype]||STYPE.meb_yazili).ic+' Sınav':'Ödev'} · ${esc(x.ders)}</b> · ${esc(x.title)}<br><span class="mut">${esc(x.date)}${x.konu?' · '+esc(x.konu):''}</span>${x.type==='sinav'?`<select data-st="${i}" style="margin-top:6px">${stOpts(STYPE[x.stype]?x.stype:guessSt(x))}</select>`:''}</span></label>`).join('')+'<button id="impOk" class="grn">Seçilenleri takvime ekle</button>':'<p class="mut">Tarih bulunamadı.</p>';
+  const ok=$('impOk');if(ok)ok.onclick=()=>{$('impPrev').querySelectorAll('input:checked').forEach(c=>{const x=imp[+c.dataset.i];const dup=S.items.find(y=>y.ders===x.ders&&y.date===x.date&&y.type===x.type);if(dup){if(x.konu&&!dup.konu)dup.konu=x.konu;return}const sel=$('impPrev').querySelector(`[data-st="${c.dataset.i}"]`);S.items.push({id:uid(),stype:x.type==='odev'?undefined:(sel?sel.value:guessSt(x)),type:x.type==='odev'?'odev':'sinav',ders:x.ders||DERSLER[0],title:x.title||'',konu:x.konu||'',date:x.date,done:false,source:x.src})});if(src==='Classroom')S.gcPending=[];save();$('impPrev').innerHTML='';render();toast('Takvime eklendi, plan güncellendi')};
 }
 $('impBtn').onclick=async()=>{
   const txt=$('impText').value.trim(),fs=[...$('impImg').files];
@@ -1549,6 +1556,21 @@ $('gcMake').onclick=async()=>{
   }catch(e){m('Hata: '+(e.message||e)+' (schema.sql’deki yeni bölümü çalıştırdın mı?)')}
 };
 
+
+/* ================= SINAV TİPLERİ ================= */
+const STYPE={meb_yazili:{ad:'MEB Yazılı Sınav',ic:'🏛️',c:'#c8102e'},bilfen_yazili:{ad:'Bilfen Yazılı',ic:'✍️',c:'#1f3c88'},bilfen_test:{ad:'Bilfen Test',ic:'🧪',c:'#0f8fa8'},bilfen_sozlu:{ad:'Bilfen Sözlü',ic:'🎤',c:'#e8590c'}};
+const stOf=i=>STYPE[i&&i.stype]||{ad:'Sınav',ic:'📝',c:'#5b6785'};
+const stOpts=v=>Object.entries(STYPE).map(([k,s])=>`<option value="${k}" ${k===v?'selected':''}>${s.ic} ${s.ad}</option>`).join('');
+function guessSt(x){const s=((x.title||'')+' '+(x.konu||'')).toLocaleLowerCase('tr');if(/sözlü|sozlu|sunum/.test(s))return 'bilfen_sozlu';if(/test|deneme|tarama|quiz/.test(s))return 'bilfen_test';if(/bilfen/.test(s))return 'bilfen_yazili';return 'meb_yazili'}
+function tagHTML(i){if(i.type!=='sinav')return `<span class="pill" style="background:${col(i.ders)};color:#fff">Ödev</span>`;const s=stOf(i);return `<span class="pill" style="background:${s.c};color:#fff">${s.ic} ${esc(s.ad)}</span>`}
+document.querySelectorAll('.stSel').forEach(e=>e.innerHTML=stOpts('meb_yazili'));
+/* ================= ÖĞRENCİ BAŞLIK FOTOĞRAFI ================= */
+let hdrId=null;
+function applyHdr(){const h=$('hdr'),d=S.hdrBg||'';const on=!!d&&mode!=='veli';h.classList.toggle('photo',on);if(on&&d!==hdrId){h.style.setProperty('--hdrimg',`linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.55)),url("${d}")`);hdrId=d}if(!on)hdrId=null;$('hdrBtn').classList.toggle('hide',mode==='veli')}
+$('hdrBtn').onclick=()=>$('hdrIn').click();$('hdrBtn2').onclick=()=>$('hdrIn').click();
+$('hdrIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Fotoğraf işleniyor…');try{S.hdrBg=await drawTo(f,1400,1400,false,.7);save();applyHdr();toast('Başlık fotoğrafın değişti 📸','pts')}catch(err){toast('Yüklenemedi: '+err.message)}e.target.value=''};
+$('hdrDel').onclick=()=>{S.hdrBg='';save();applyHdr();toast('Saha görünümüne dönüldü ⚽')};
+
 /* ---------- demo seed ---------- */
 if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.schedule={1:['Türkçe','Matematik','İngilizce'],2:['Fen Bilimleri','Sosyal Bilgiler','Türkçe'],3:['Matematik','Din Kültürü','İngilizce'],4:['Türkçe','Fen Bilimleri','Matematik'],5:['Sosyal Bilgiler','İngilizce','Matematik'],6:[],0:[]};S.reads=[{id:'rb1',title:'Küçük Prens',total:112,read:46,done:false,start:addDays(d,-5)}];S.profile.apiKey='demo';S.veli.pin='1234';
   const mk=(n,arr,key)=>{const id='t'+uid();if(n.res)S.res[id]=n.res;return {id,no:n.no,konu:n.konu,qs:arr.map((x,i)=>({n:i+1,q:x[0],opts:x[1],ans:key?key[i]:'',img:''}))}};
@@ -1562,9 +1584,9 @@ if(DEMO&&!S.seeded){const d=today();S.seeded=true;S.schedule={1:['Türkçe','Mat
       mk({no:4,konu:'Ondalık gösterim'},ond,'AAAA'),
       mk({no:5,konu:'Kesirlerde karşılaştırma'},[['Hangisi daha büyüktür?',['3/4','3/8','3/5','3/7']],['2/3 ile 2/9\'dan büyük olan?',['2/3','2/9','Eşit','Bilinemez']]],'')]},
     {id:'b2',ad:'Fen Bilimleri Yaprak Test',yay:'Örnek Yayınları',ders:'Fen Bilimleri',sik:4,tests:[mk({no:1,konu:'Maddenin halleri',res:{ok:4,date:addDays(d,-4)}},fen,'AAAA'),mk({no:2,konu:'Maddenin halleri ve hal değişimi'},fen.slice().reverse(),'AAAA')]}];
-  S.items=[{id:'d1',type:'sinav',ders:'Matematik',title:'1. dönem 2. yazılı',konu:'kesirlerle toplama, ondalık gösterim',date:addDays(d,3),source:'Classroom'},
-    {id:'d2',type:'sinav',ders:'Fen Bilimleri',title:'Ünite değerlendirme',konu:'maddenin halleri',date:addDays(d,5),source:'Ajanda'},
-    {id:'d5',type:'sinav',ders:'Türkçe',title:'1. dönem 1. yazılı',konu:'sözcükte anlam',date:addDays(d,-2),source:'Ajanda'},
+  S.items=[{id:'d6',stype:'bilfen_sozlu',type:'sinav',ders:'İngilizce',title:'Speaking',konu:'My Town',date:addDays(d,8),source:'Ajanda'},{id:'d1',stype:'meb_yazili',type:'sinav',ders:'Matematik',title:'1. dönem 2. yazılı',konu:'kesirlerle toplama, ondalık gösterim',date:addDays(d,3),source:'Classroom'},
+    {id:'d2',stype:'bilfen_test',type:'sinav',ders:'Fen Bilimleri',title:'Ünite değerlendirme',konu:'maddenin halleri',date:addDays(d,5),source:'Ajanda'},
+    {id:'d5',stype:'bilfen_yazili',type:'sinav',ders:'Türkçe',title:'1. dönem 1. yazılı',konu:'sözcükte anlam',date:addDays(d,-2),source:'Ajanda'},
     {id:'d3',type:'odev',ders:'Türkçe',title:'Okuma anlama çalışma kâğıdı',konu:'',date:d,done:false,source:'Classroom'},
     {id:'d4',type:'odev',ders:'İngilizce',title:'Unit 4 workbook s. 32-33',konu:'',date:addDays(d,2),done:false,source:'Classroom'}];
   S.wrongs=[{id:'w1',ders:'Matematik',konu:'Doğal sayılar',src:'Matematik Soru Bankası · Test 1 · Soru 3',q:'Hangisi çift sayıdır?',options:['36','27','15','41'],answer:0,explanation:'',stage:1,due:d},
