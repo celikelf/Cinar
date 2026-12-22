@@ -68,3 +68,9 @@ begin
 end $$;
 revoke all on function public.push_classroom(text, jsonb) from public;
 grant execute on function public.push_classroom(text, jsonb) to anon, authenticated;
+
+-- 4) Erişim izinleri ("Grant API access" kapalı olsa da çalışsın diye)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.family_state to authenticated;
+grant select, insert on public.bridge_keys to authenticated;
+grant select on public.classroom_inbox to authenticated;
