@@ -426,8 +426,8 @@ function cardHTML(big,tot){tot=tot==null?S.pts.total:tot;const i=lvOf(tot),l=LV[
   const nm=esc((S.profile.name||'Çınar').toLocaleUpperCase('tr'));
   return `<div class="fc ${big?'big':''} ${i>=3?'shine':''}" style="--c1:${l[4]};--ct:${l[5]}"><div class="ovr"><b>${o}</b><span>10</span></div><div class="ph">${avatarUrl?`<img src="${avatarUrl}" alt="">`:SIL}</div><div class="nm">${nm}</div><div class="st">${st}</div><div class="tier">${esc(l[1].toLocaleUpperCase('tr'))}</div></div>`}
 async function loadMedia(){
-  if(S.avatar!==avatarId){avatarId=S.avatar;avatarUrl=S.avatar?(await idb.get(S.avatar)||await cloudImg(S.avatar)):null;render()}
-  if(S.bgImg!==bgId){bgId=S.bgImg;const u=S.bgImg?(await idb.get(S.bgImg)||await cloudImg(S.bgImg)):null;document.body.classList.toggle('hasbg',!!u);if(u)document.body.style.setProperty('--bgimg',`url("${u}")`)}
+  const av=S.avatarData||'';if(av!==avatarId){avatarId=av;avatarUrl=av||null;render()}
+  const bg=S.bgData||'';if(bg!==bgId){bgId=bg;document.body.classList.toggle('hasbg',!!bg);if(bg)document.body.style.setProperty('--bgimg',`url("${bg}")`)}
 }
 const TIER={bronz:{c:'#c47a3a',xp:15,ad:'Bronz'},gumus:{c:'#9aa6b8',xp:30,ad:'Gümüş'},altin:{c:'#f2b600',xp:90,ad:'Altın'},platin:{c:'#7fd3ff',xp:300,ad:'Platin'}};
 const P={giris:10,dk:1,planTam:30,testDogru:5,testTam:25,kitapDogru:4,kitapTam:25,tekrar:5,ozet:10};
@@ -916,10 +916,18 @@ function drawCal(k){const el=$(k==='stu'?'stuCal':'vCal');if(!el)return;el.inner
   el.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{calSel[k]=b.dataset.cd;drawCal(k)});
   el.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{calOff[k]+=+b.dataset.cm;drawCal(k)});
   el.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{editItem=b.dataset.ed;renderVItems();const c=$('it-'+editItem);c&&c.scrollIntoView({block:'center'})})}
-function cropSquare(file,size=480){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2*0.6,s,s,0,0,size,size);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>rej(new Error('Görsel açılamadı'));im.src=u})}
-$('avIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=await cropSquare(f),id='av-'+uid();await idb.put(id,d);cloudPut(id,d);S.avatar=id;save();await loadMedia();render();toast('Kart fotoğrafı eklendi ⚽')}catch(err){toast(err.message)}e.target.value=''};
-$('bgIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=await compress(f,1600),id='bg-'+uid();await idb.put(id,d);cloudPut(id,d);S.bgImg=id;save();await loadMedia();toast('Arka plan eklendi')}catch(err){toast(err.message)}e.target.value=''};
-$('avDel').onclick=()=>{S.avatar='';save();loadMedia()};$('bgDel').onclick=()=>{S.bgImg='';save();loadMedia()};
+async function decodeImg(file){
+  try{if(window.createImageBitmap){const b=await createImageBitmap(file);return {src:b,w:b.width,h:b.height}}}catch(e){}
+  const url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('Dosya okunamadı'));r.readAsDataURL(file)});
+  const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Bu fotoğraf biçimi açılamadı (JPEG/PNG dene)'));i.src=url});
+  return {src:im,w:im.naturalWidth,h:im.naturalHeight};
+}
+async function drawTo(file,cw,ch,crop,q){const {src,w,h}=await decodeImg(file);let sx=0,sy=0,sw=w,sh=h;
+  if(crop){const s=Math.min(w,h);sx=(w-s)/2;sy=(h-s)/2*0.6;sw=sh=s}else{const k=Math.min(1,cw/Math.max(w,h));cw=Math.round(w*k);ch=Math.round(h*k)}
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,cw,ch);const d=c.toDataURL('image/jpeg',q);if(!d||d.length<100)throw new Error('Fotoğraf işlenemedi');return d}
+$('avIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Fotoğraf işleniyor…');try{S.avatarData=await drawTo(f,360,360,true,.8);save();await loadMedia();render();confetti(30);toast('Kart fotoğrafı eklendi ⚽','pts')}catch(err){toast('Yüklenemedi: '+err.message)}e.target.value=''};
+$('bgIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Fotoğraf işleniyor…');try{S.bgData=await drawTo(f,1100,1100,false,.6);save();await loadMedia();toast('Arka plan eklendi','pts')}catch(err){toast('Yüklenemedi: '+err.message)}e.target.value=''};
+$('avDel').onclick=()=>{S.avatarData='';save();loadMedia();render()};$('bgDel').onclick=()=>{S.bgData='';save();loadMedia()};
 $('iDate').value=addDays(today(),7);
 $('addItem').onclick=()=>{const it={id:uid(),type:$('iType').value,ders:$('iDers').value,title:$('iTitle').value.trim()||($('iType').value==='sinav'?'Sınav':'Ödev'),konu:$('iKonu').value.trim(),date:$('iDate').value,done:false,source:'Elle'};if(!it.date){toast('Tarih seç');return}S.items.push(it);save();$('iTitle').value='';$('iKonu').value='';render();toast('Eklendi')};
 let imp=[];
